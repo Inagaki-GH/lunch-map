@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="会社周辺のランチ候補を、条件と地図からすばやく比較する UX モック"
+    />
+    <title>ひるどこ — ランチ選び UX モック</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="ひるどこ ホーム">
+          <span class="brand-mark" aria-hidden="true">昼</span>
+          <span>
+            <strong>ひるどこ</strong>
+            <small>ランチ候補を、すぐ決める。</small>
+          </span>
+        </a>
+        <span class="mock-badge" id="sample-badge">架空の店舗を含みます</span>
+      </header>
+
+      <section class="intro" aria-labelledby="intro-title">
+        <div>
+          <h1 id="intro-title">きょう、どこでお昼？</h1>
+          <p>恵比寿のランチ候補を、地図と条件で探す。</p>
+        </div>
+        <div class="result-summary" aria-live="polite" aria-atomic="true">
+          <strong id="result-count">—</strong>
+          <span>件の候補</span>
+        </div>
+      </section>
+
+      <section class="filter-panel" aria-labelledby="filter-title">
+        <div class="filter-heading">
+          <div>
+            <h2 id="filter-title">絞り込み</h2>
+          </div>
+          <button id="clear-filters" class="text-button" type="button" disabled>すべて解除</button>
+        </div>
+
+        <div class="filter-groups">
+          <fieldset class="filter-group" data-filter-group="budget">
+            <legend>予算</legend>
+            <div class="chip-row">
+              <label class="filter-chip">
+                <input type="checkbox" value="under1000" />
+                <span>¥1,000以下</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="1001to1500" />
+                <span>¥1,001–1,500</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="over1500" />
+                <span>¥1,501以上</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="filter-group" data-filter-group="genre">
+            <legend>ジャンル</legend>
+            <div class="chip-row">
+              <label class="filter-chip">
+                <input type="checkbox" value="和食" />
+                <span>和食</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="麺" />
+                <span>麺</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="洋食" />
+                <span>洋食</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="アジア" />
+                <span>アジア</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="filter-group" data-filter-group="walk">
+            <legend>徒歩時間</legend>
+            <div class="chip-row">
+              <label class="filter-chip">
+                <input type="checkbox" value="under5" />
+                <span>5分以内</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="6to10" />
+                <span>6–10分</span>
+              </label>
+              <label class="filter-chip">
+                <input type="checkbox" value="over10" />
+                <span>11分以上</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <p id="active-filter-summary" class="active-filter-summary" aria-live="polite">
+          条件未選択：すべての候補を表示中
+        </p>
+      </section>
+
+      <nav class="mobile-view-switch" aria-label="表示切り替え">
+        <button type="button" data-view="list" aria-pressed="true">候補一覧</button>
+        <button type="button" data-view="map" aria-pressed="false">地図</button>
+      </nav>
+
+      <main class="explore-grid" data-mobile-view="list">
+        <section class="map-panel" aria-labelledby="map-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">三富ビル新館から約300m</p>
+              <h2 id="map-title">恵比寿 おひる地図</h2>
+            </div>
+            <div class="map-heading-actions">
+              <button id="toggle-map-colors" class="outline-button" type="button" aria-controls="map-color-settings" aria-expanded="false">地図の配色</button>
+              <button id="toggle-landmarks" class="outline-button" type="button" aria-controls="landmark-editor" aria-expanded="false">目印を設定</button>
+            </div>
+          </div>
+          <section id="map-color-settings" class="map-color-settings" aria-labelledby="map-color-title" hidden>
+            <div class="map-color-heading">
+              <h3 id="map-color-title">レイヤーの色</h3>
+              <button id="reset-map-colors" class="text-button" type="button" disabled>初期色に戻す</button>
+            </div>
+            <div class="map-color-grid">
+              <label><input type="color" data-map-color="background" value="#f8edcf" />背景</label>
+              <label><input type="color" data-map-color="main" value="#f0f0f0" />主要道路</label>
+              <label><input type="color" data-map-color="local" value="#f0f0f0" />街路</label>
+              <label><input type="color" data-map-color="river" value="#a9d2cb" />川</label>
+              <label><input type="color" data-map-color="rail" value="#838b73" />線路</label>
+              <label><input type="color" data-map-color="parks" value="#cdd7a7" />公園</label>
+              <label><input type="color" data-map-color="radius" value="#965a43" />300mの点線</label>
+            </div>
+            <p id="map-color-status" role="status"></p>
+          </section>
+          <form id="store-add-form" class="store-add-form" aria-labelledby="store-add-title" hidden>
+            <div class="store-add-heading">
+              <h3 id="store-add-title">店舗を追加</h3>
+              <p>登録内容は、このブラウザに保存されます。</p>
+            </div>
+            <div class="store-add-fields">
+              <label class="store-add-name">店舗名<input name="name" type="text" required maxlength="80" autocomplete="off" /></label>
+              <label>ジャンル<select name="genre" required><option value="">選択してください</option></select></label>
+              <label>予算（円）<input name="price" type="number" required min="1" step="1" inputmode="numeric" /></label>
+              <label>徒歩（分）<input name="walkMinutes" type="number" required min="1" step="1" inputmode="numeric" /></label>
+              <label class="store-add-link">Google マップの共有リンク<input name="googleMapsUrl" type="url" required maxlength="2048" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/…" /></label>
+              <label class="store-add-note">おすすめ・メモ（任意）<textarea name="reason" rows="2" maxlength="400"></textarea></label>
+            </div>
+            <div class="store-add-position">
+              <button id="pick-store-position" class="outline-button" type="button">地図でピン位置を選ぶ</button>
+              <span id="store-position-status" aria-live="polite">位置未設定</span>
+            </div>
+            <p id="store-pick-help" class="store-add-help" hidden>約300mの点線の内側をクリックしてください。矢印キーで動かして Enter でも選べます。</p>
+            <p id="store-add-error" role="status"></p>
+            <div class="store-add-actions">
+              <button class="primary-button" type="submit">店舗を保存</button>
+              <button id="cancel-store-add" class="outline-button" type="button">キャンセル</button>
+            </div>
+          </form>
+          <div class="map-frame">
+            <canvas class="map-drawing" aria-hidden="true"></canvas>
+            <div id="map-radius" class="map-radius" aria-hidden="true"></div>
+            <div id="marker-leaders" class="map-leader-layer" aria-hidden="true"></div>
+            <div class="map-north" aria-hidden="true"><span>北</span><i></i></div>
+            <div class="map-landmark map-office">
+              <span class="landmark-art" data-kind="building" aria-hidden="true"></span>
+              <span class="landmark-label">会社</span>
+            </div>
+            <div id="landmark-layer" class="landmark-layer"></div>
+            <div id="marker-layer" class="marker-layer"></div>
+            <span id="map-position-crosshair" class="map-position-crosshair" aria-hidden="true" hidden></span>
+            <button id="map-position-picker" class="map-position-picker" type="button" aria-label="地図上の位置を指定" hidden>
+              <span aria-hidden="true">地図をクリックして位置を指定</span>
+            </button>
+          </div>
+          <div id="map-empty" class="map-empty" hidden>
+            <strong>条件に合う店舗がありません</strong>
+            <button type="button" data-clear-filters>条件をすべて解除</button>
+          </div>
+          <div class="map-caption">
+            <div class="map-caption-row">
+              <p>点線は会社から直線で約300m。「3件」などのバッジを押すと、近くの店舗を選べます。</p>
+              <a class="outline-button map-external-link" href="https://maps.app.goo.gl/ctJAaupSGDUMLoUV8" target="_blank" rel="noopener noreferrer">会社周辺を Google マップで見る</a>
+            </div>
+            <p id="map-status" role="status" hidden>背景地図を読み込めませんでした。</p>
+            <p class="map-credit">地図データ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
+          </div>
+          <section id="landmark-editor" class="landmark-editor" aria-labelledby="landmark-editor-title" hidden>
+            <div class="landmark-editor-heading">
+              <div>
+                <h3 id="landmark-editor-title">地図の目印</h3>
+                <p>目印はこのブラウザに保存されます。</p>
+              </div>
+              <button id="new-landmark" class="outline-button" type="button">目印を追加</button>
+            </div>
+            <ul id="landmark-list" class="landmark-list"></ul>
+            <form id="landmark-form" class="landmark-form" hidden>
+              <h4 id="landmark-form-title">目印を追加</h4>
+              <div class="landmark-fields">
+                <label for="landmark-name">名前<input id="landmark-name" name="name" type="text" maxlength="30" autocomplete="off" required /></label>
+                <label for="landmark-kind">種類<select id="landmark-kind" name="kind"><option value="building">建物</option><option value="station">駅</option><option value="park">公園</option><option value="bridge">橋</option><option value="other">その他</option></select></label>
+                <label class="landmark-url-field" for="landmark-maps-url">Google マップの共有リンク（任意）<input id="landmark-maps-url" name="googleMapsUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/…" /></label>
+              </div>
+              <div class="landmark-position">
+                <button id="pick-landmark" class="outline-button" type="button">地図で位置を選ぶ</button>
+                <span id="landmark-position-status" aria-live="polite">位置未設定</span>
+              </div>
+              <p id="landmark-pick-help" hidden>地図上をクリック、または矢印キーで動かして Enter で位置を決めます。Esc で位置選択を中止できます。</p>
+              <div class="landmark-actions">
+                <button class="primary-button" type="submit">保存</button>
+                <button id="cancel-landmark" class="outline-button" type="button">キャンセル</button>
+                <button id="delete-landmark" type="button" class="text-button" hidden>削除</button>
+              </div>
+            </form>
+            <p id="landmark-message" role="status"></p>
+          </section>
+        </section>
+
+        <section class="list-panel" aria-labelledby="list-title">
+          <div class="panel-heading list-heading">
+            <div>
+              <h2 id="list-title">候補一覧</h2>
+            </div>
+            <div class="list-heading-actions">
+              <span id="list-count" class="list-count">—件</span>
+              <button id="add-store" class="outline-button" type="button" aria-controls="store-add-form" aria-expanded="false">店舗を追加</button>
+            </div>
+          </div>
+          <p id="store-add-status" class="store-add-status" role="status"></p>
+          <div id="store-list" class="store-list" aria-live="polite"></div>
+          <div id="list-empty" class="list-empty" hidden>
+            <span aria-hidden="true">🍽</span>
+            <h3>条件に合う店がありません</h3>
+            <p>条件を少し広げるか、すべて解除して探し直してください。</p>
+            <button class="primary-button" type="button" data-clear-filters>条件をすべて解除</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="detail-backdrop" class="detail-backdrop" hidden></div>
+    <aside
+      id="detail-panel"
+      class="detail-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-name"
+      hidden
+    >
+      <div class="detail-handle" aria-hidden="true"></div>
+      <button id="close-detail" class="close-button" type="button" aria-label="店舗詳細を閉じる">×</button>
+      <div id="detail-content"></div>
+    </aside>
+
+    <template id="store-card-template">
+      <article class="store-card">
+        <button class="store-card-button" type="button">
+          <span class="store-card-topline">
+            <span class="store-index"></span>
+            <span class="store-genre"></span>
+            <span class="store-sample" hidden>架空</span>
+          </span>
+          <strong class="store-name"></strong>
+          <span class="store-reason"></span>
+          <span class="store-meta">
+            <span class="store-price"></span>
+            <span aria-hidden="true">·</span>
+            <span class="store-walk"></span>
+          </span>
+          <span class="store-tags"></span>
+        </button>
+      </article>
+    </template>
+
+  <template id="store-detail-template">
+    <span class="detail-genre"></span>
+    <h2 id="detail-name"></h2>
+    <p class="detail-lead"></p>
+    <div class="detail-facts">
+      <div class="detail-fact"><span>ランチ予算</span><strong data-detail-price></strong></div>
+      <div class="detail-fact"><span>会社から</span><strong data-detail-walk></strong></div>
+    </div>
+    <section class="detail-section" data-detail-tag-section>
+      <h3>こんな日に</h3>
+      <div class="detail-tags"></div>
+    </section>
+    <section class="detail-section" data-detail-note-section>
+      <h3>補足メモ</h3>
+      <p data-detail-note></p>
+    </section>
+    <p class="prototype-notice">UX 検証用の架空店舗です。</p>
+  </template>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

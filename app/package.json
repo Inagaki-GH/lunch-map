@@ -1,0 +1,10 @@
+{
+  "name": "lunch-map-ux-mock",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node --check app.js && node --check landmarks.js && node scripts/validate-data.mjs"
+  }
+}

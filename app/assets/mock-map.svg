@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+  <title id="title">会社周辺の架空マップ</title>
+  <desc id="desc">川、公園、街区、道路、会社の位置を模式的に示した地図</desc>
+  <defs>
+    <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="#edf1ef"/>
+      <path d="M0 100H100V0" fill="none" stroke="#dbe3df" stroke-width="2"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#19243d" flood-opacity=".22"/>
+    </filter>
+  </defs>
+  <rect width="1000" height="620" fill="url(#grid)"/>
+  <path d="M-40 130C120 82 190 180 330 138S580 54 760 102s236 10 292-22v112c-122 35-214 50-342 11s-248-16-366 27S96 219-40 257z" fill="#badbe3"/>
+  <path d="M-40 161C115 113 204 206 337 169s251-93 418-43 237 17 297-19" fill="none" stroke="#f8faf8" stroke-width="20" opacity=".82"/>
+  <rect x="73" y="302" width="204" height="126" rx="30" fill="#b8d9c0"/>
+  <circle cx="117" cy="338" r="18" fill="#79b087"/>
+  <circle cx="167" cy="385" r="24" fill="#79b087"/>
+  <circle cx="222" cy="342" r="16" fill="#79b087"/>
+  <text x="174" y="458" text-anchor="middle" fill="#4f7960" font-family="sans-serif" font-size="20" font-weight="700">みどり公園</text>
+  <g fill="#d5d9db" stroke="#c4cbcd" stroke-width="3">
+    <rect x="347" y="263" width="112" height="73" rx="8"/>
+    <rect x="493" y="248" width="136" height="88" rx="8"/>
+    <rect x="667" y="250" width="108" height="86" rx="8"/>
+    <rect x="810" y="236" width="128" height="100" rx="8"/>
+    <rect x="335" y="425" width="126" height="105" rx="8"/>
+    <rect x="503" y="403" width="110" height="127" rx="8"/>
+    <rect x="651" y="412" width="138" height="118" rx="8"/>
+    <rect x="827" y="395" width="111" height="135" rx="8"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-linecap="round">
+    <path d="M310 220V650" stroke-width="36"/>
+    <path d="M476 214V650" stroke-width="28"/>
+    <path d="M640 208V650" stroke-width="30"/>
+    <path d="M800 210V650" stroke-width="28"/>
+    <path d="M284 372H1030" stroke-width="40"/>
+    <path d="M285 556H1030" stroke-width="32"/>
+  </g>
+  <g fill="none" stroke="#cbd2d4" stroke-width="3" stroke-dasharray="18 18">
+    <path d="M310 218V650"/>
+    <path d="M476 218V650"/>
+    <path d="M640 218V650"/>
+    <path d="M800 218V650"/>
+    <path d="M282 372H1030"/>
+    <path d="M282 556H1030"/>
+  </g>
+  <g transform="translate(500 368)" filter="url(#shadow)">
+    <rect x="-67" y="-36" width="134" height="72" rx="18" fill="#16213c"/>
+    <path d="M0 56L-15 32h30z" fill="#16213c"/>
+    <circle cx="-39" cy="0" r="18" fill="#f26755"/>
+    <text x="-39" y="7" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="20" font-weight="800">会</text>
+    <text x="25" y="7" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="19" font-weight="700">会社</text>
+  </g>
+  <text x="930" y="584" text-anchor="end" fill="#6c7778" font-family="sans-serif" font-size="15" font-weight="700">NOT TO SCALE · 架空地図</text>
+</svg>
