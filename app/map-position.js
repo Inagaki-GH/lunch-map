@@ -4,6 +4,8 @@ const offsets = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.
 export function createMapPositionPicker(frame) {
   const button = frame.querySelector("#map-position-picker");
   const crosshair = frame.querySelector("#map-position-crosshair");
+  const prompt = button.querySelector("span");
+  const defaultPrompt = prompt.textContent;
   let active = null;
   let previewOwner = null;
 
@@ -23,6 +25,7 @@ export function createMapPositionPicker(frame) {
     const { owner, onEnd } = active;
     active = null;
     button.hidden = true;
+    prompt.textContent = defaultPrompt;
     preview(owner, null);
     onEnd(position, restoreFocus);
   }
@@ -53,9 +56,10 @@ export function createMapPositionPicker(frame) {
   });
 
   return {
-    start(owner, { position, helpId, onEnd }) {
+    start(owner, { position, helpId, onEnd, message = defaultPrompt }) {
       finish(null, false);
       active = { owner, cursor: position ?? { x: 0.5, y: 0.5 }, onEnd };
+      prompt.textContent = message;
       button.setAttribute("aria-describedby", helpId);
       button.hidden = false;
       preview(owner, active.cursor);

@@ -62,15 +62,20 @@ export function initLandmarks(picker) {
       const marker = document.createElement("div");
       marker.className = "map-landmark";
       marker.title = `${landmark.name}（${kinds[landmark.kind]}）`;
+      const showMapLabel = landmark.id !== "ebisu-east-park";
+      if (!showMapLabel) marker.removeAttribute("title");
       marker.dataset.edge = landmark.x < 0.1 ? "left" : landmark.x > 0.9 ? "right" : "";
       marker.classList.toggle("is-top", landmark.y < 0.17);
       marker.classList.toggle("is-bottom", landmark.y > 0.91);
       place(marker, landmark);
 
-      const art = document.createElement("span");
-      art.className = "landmark-art";
-      art.dataset.kind = landmark.kind;
-      art.setAttribute("aria-hidden", "true");
+      if (landmark.id !== "ebisu-station") {
+        const art = document.createElement("span");
+        art.className = "landmark-art";
+        art.dataset.kind = landmark.kind;
+        art.setAttribute("aria-hidden", "true");
+        marker.append(art);
+      }
       const mapsUrl = getGoogleMapsUrl(landmark.googleMapsUrl);
       const label = document.createElement(mapsUrl ? "a" : "span");
       label.className = "landmark-label";
@@ -81,7 +86,7 @@ export function initLandmarks(picker) {
         label.rel = "noopener noreferrer";
         label.setAttribute("aria-label", `${landmark.name}を Google マップで見る`);
       }
-      marker.append(art, label);
+      if (showMapLabel) marker.append(label);
       markers.append(marker);
 
       const row = document.createElement("li");

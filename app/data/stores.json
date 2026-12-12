@@ -3,130 +3,286 @@
     "id": "kuuga",
     "name": "和牛溶岩焼き空雅",
     "genre": "和食",
-    "price": 1200,
+    "budget": {
+      "min": 1100,
+      "max": 2000
+    },
     "walkMinutes": 4,
-    "reason": "溶岩焼きの和牛を中心に、ランチでは名物のチキンキーマカレーも提供しています。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["和牛", "溶岩焼き", "カレー"],
+    "reason": "ランチでは溶岩焼きではなく、週替わり定食、マグロたたき定食、炙り豚定食などが楽しめる。定食の品数が多くバランスが良い。比較的新しい店舗で、店内も綺麗。たくさん食べたい時はご飯と味噌汁のおかわりもできる。走攻守３拍子揃った店。",
+    "note": "",
+    "tags": [
+      "和食",
+      "海鮮",
+      "肉"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/4XWwXc8Q6LR5jMg79",
-    "mapPosition": { "x": 0.345, "y": 0.307 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.345,
+      "y": 0.307
+    },
+    "isDemo": false,
+    "recommendation": 4,
+    "recommendedMenus": [
+      {
+        "name": "週替わり定食",
+        "price": 1100,
+        "description": "あまりこだわりがなければとりあえずコレ。他の定食よりも少し安い。"
+      }
+    ]
   },
   {
     "id": "sorano",
     "name": "豆腐料理 空野 恵比寿店",
     "genre": "和食",
-    "price": 1200,
-    "walkMinutes": 5,
-    "reason": "添加物や凝固剤を使わない豆腐づくりを掲げ、豆腐を使った創作料理を提供しています。",
+    "budget": {
+      "min": 1250,
+      "max": 2000
+    },
+    "walkMinutes": 3,
+    "reason": "豆腐を主役にした創作和食の店。どの定食メニューを頼んでも絹豆腐がついてくる。絹揚げ定食や揚げだし豆腐定食などを頼んでも絹豆腐はついてくるのでダブルで豆腐が食べられる。季節の料理もあり、いつもの定食とは少し違う和食が食べたい日にいい。",
     "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["豆腐料理", "創作料理", "季節料理"],
+    "tags": [
+      "豆腐",
+      "和食",
+      "大人数"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/bVC3Qf4UQy2WyRRf7",
-    "mapPosition": { "x": 0.524, "y": 0.635 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.524,
+      "y": 0.635
+    },
+    "isDemo": false,
+    "recommendation": 4,
+    "recommendedMenus": [
+      {
+        "name": "揚げだし豆腐定食",
+        "price": 1350,
+        "description": "定食の種類が豊富で好みで選んでも良いが、個人的には揚げだしが好き。おすすめというよりは単に揚げだしが好きなだけ。"
+      }
+    ]
   },
   {
     "id": "avagura",
     "name": "くずし鉄板 あばぐら 恵比寿店",
     "buildingId": "gems-ebisu-1-11-5",
     "genre": "和食",
-    "price": 1500,
-    "walkMinutes": 4,
-    "reason": "黒毛和牛のハンバーグやステーキなど、鉄板料理のランチを提供しています。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["鉄板料理", "黒毛和牛", "ハンバーグ"],
+    "budget": {
+      "min": 1430,
+      "max": 2750
+    },
+    "walkMinutes": 3,
+    "reason": "コスパ抜群のハンバーグ定食（コース）が食べられる。ランチ価格でディナーばりのしっかりとしたコースが出てくるという、ある種謎の店。",
+    "note": "ランチ予約もできるので混雑する時間や大人数で行く予定なら予約推奨。滞在時間は長くなるが料理は前菜から出してくれるので待ち時間は少ない。",
+    "tags": [
+      "ハンバーグ",
+      "肉",
+      "天ぷら",
+      "大人数",
+      "予約可"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/d6nmCdHTcCTjxLSy6",
-    "mapPosition": { "x": 0.435, "y": 0.543 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.435,
+      "y": 0.543
+    },
+    "isDemo": false,
+    "recommendation": 5,
+    "recommendedMenus": [
+      {
+        "name": "[平日 数量限定]美明豚のハンバーグ御膳 200g",
+        "price": 1430,
+        "description": "・季節の天麩羅 ・揚げびたし ・出汁巻き卵 ・サラダ ・美明豚のハンバーグ ・白飯 ・お味噌汁 ・お漬物 の豪華８品 、これで1500円未満の圧倒的コスパ。"
+      }
+    ]
   },
   {
     "id": "fragante-humo",
     "name": "Taberna de Espana FRAGANTE HUMO 恵比寿店",
     "buildingId": "gems-ebisu-1-11-5",
     "genre": "洋食",
-    "price": 1500,
-    "walkMinutes": 4,
-    "reason": "薪火で焼く肉や旬野菜を中心に、スペイン・バスク料理を提供しています。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["スペイン料理", "薪火料理", "タパス"],
+    "budget": {
+      "min": 1100,
+      "max": 1210
+    },
+    "walkMinutes": 3,
+    "reason": "ランチメニューはパエリアか薪火で焼いた肉や旬の野菜が主役のスペイン・バスク料理。タパス(前菜)3種もセットでついてくる。肉も野菜も食べたい日や、いつもと違う洋食にしたい日に。",
+    "note": "",
+    "tags": [
+      "スペイン料理",
+      "洋食",
+      "肉",
+      "米",
+      "大人数"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/AJgdG88eziWWVPVj7",
-    "mapPosition": { "x": 0.435, "y": 0.543 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.435,
+      "y": 0.543
+    },
+    "isDemo": false,
+    "recommendation": 4,
+    "recommendedMenus": [
+      {
+        "name": "パエリアランチ",
+        "price": 1210,
+        "description": "内容は曜日によって異なり、月火水は「若鶏」「イカスミ」と木金は「小柱とキノコ」「豚肉と野菜」。好みと気分でローテーションすべし。"
+      }
+    ]
   },
   {
     "id": "yamada-pasta",
     "name": "生パスタ専門店 YAMADA PASTA",
     "buildingId": "green-plaza-takahashi-1-6-1",
     "genre": "麺",
-    "price": 1500,
-    "walkMinutes": 3,
-    "reason": "生パスタの専門店。店舗案内ではチーズ追加や大盛りのサービスも紹介されています。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["生パスタ", "チーズ", "大盛り"],
+    "budget": {
+      "min": 1000,
+      "max": 1200
+    },
+    "walkMinutes": 5,
+    "reason": "生パスタの専門店。もちもちのパスタが食べられる。チーズを足したり大盛り(無料)にしたりできるので、チーズ好きにも、しっかり食べたい日にもいい。",
+    "note": "",
+    "tags": [
+      "生パスタ",
+      "チーズ",
+      "大盛り"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/pPnKFL9ktnRahdocA",
-    "mapPosition": { "x": 0.372, "y": 0.254 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.372,
+      "y": 0.254
+    },
+    "isDemo": false,
+    "recommendation": 4,
+    "recommendedMenus": [
+      {
+        "name": "チーズたっぷりカルボナーラ",
+        "price": 1000,
+        "description": "定番カルボナーラ。もちもち生パスタとの相性抜群。"
+      }
+    ]
   },
   {
     "id": "udon-yamacho",
     "name": "うどん山長 恵比寿店",
     "genre": "麺",
-    "price": 1500,
+    "budget": {
+      "min": 880,
+      "max": 2000
+    },
     "walkMinutes": 6,
-    "reason": "うどんを中心に、天ぷらや惣菜などを組み合わせた食事を選べます。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["うどん", "天ぷら", "和食"],
+    "reason": "コシのある讃岐うどん、サクサクの天ぷら、上品で味わい深い前菜などどれも美味しい。軽め安めを狙うならうどん単品でも頼めるが、ちょっと豪華なランチにしたい日におすすめ。人気店で常に並んでいるので入りにくいのが難点。",
+    "note": "13時ごろで待ち時間20分が目安。",
+    "tags": [
+      "うどん",
+      "天ぷら",
+      "和食"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/nQFBmmwkqc4mWtKq5",
-    "mapPosition": { "x": 0.365, "y": 0.229 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.365,
+      "y": 0.229
+    },
+    "isDemo": false,
+    "recommendation": 4,
+    "recommendedMenus": [
+      {
+        "name": "山長セット、山長ひととおり",
+        "price": 2000,
+        "description": "ランチとしては高額だが前菜も天ぷらも非常に美味しいのでケチらずにセットにしてほしい。安く済ませたいなら富士そばに行け！"
+      }
+    ]
   },
   {
     "id": "ayagawa",
     "name": "親鶏中華そば 綾川 本店",
     "genre": "麺",
-    "price": 1000,
-    "walkMinutes": 7,
-    "reason": "親鶏だしの中華そばを、手打ち麺とともに提供するラーメン店です。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["中華そば", "親鶏だし", "手打ち麺"],
+    "budget": {
+      "min": 930,
+      "max": 1400
+    },
+    "walkMinutes": 2,
+    "reason": "親鶏だしの中華そばと手打ち麺の組み合わせ。出しはスッキリ、麺は太めのヒラ麺でもっちりめ。純粋に美味しいラーメンが食べたい日に。店内は狭目なので少人数で。人気店で常に並んでいるが、会社のすぐそばなのでお昼の時間内には余裕を持って戻れるであろう。",
+    "note": "待ち時間目安20分",
+    "tags": [
+      "ラーメン"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/baXMUEvBZodmfpvr6",
-    "mapPosition": { "x": 0.573, "y": 0.518 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.573,
+      "y": 0.518
+    },
+    "isDemo": false,
+    "recommendation": 4,
+    "recommendedMenus": [
+      {
+        "name": "親鳥中華そば",
+        "price": 930,
+        "description": "とにかくすっきりとして上品なのにしっかり味わい深いダシが絶品。トッピングなしだと具材が少なくて飽きやすいので、味玉(+120円)などをトッピングするとなお良し。店は丼セットを推しているようだが、ご飯との相性はあまり良くないので量を足したいなら丼よりは替え玉をした方が良いでしょう。ラーメンは基本的に親鳥中華そばの1種で時期限定メニューがある場合がある。"
+      }
+    ]
   },
   {
     "id": "grill-mash",
     "name": "Grillマッシュ",
     "genre": "洋食",
-    "price": 1500,
-    "walkMinutes": 7,
-    "reason": "ハンバーグやステーキを中心とする洋食店です。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["ハンバーグ", "ステーキ", "洋食"],
+    "budget": {
+      "min": 1500,
+      "max": 1500
+    },
+    "walkMinutes": 5,
+    "reason": "ハンバーグやステーキが中心の洋食店。定番の洋食でしっかり食べたい日なら、ハンバーグが候補にしやすい。",
+    "note": "待ち時間目安15分\n※本店舗情報は仮編集中です",
+    "tags": [
+      "ハンバーグ",
+      "洋食",
+      "肉"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/MhupQ6HVYyAditpB6",
-    "mapPosition": { "x": 0.662, "y": 0.414 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.662,
+      "y": 0.414
+    },
+    "isDemo": false,
+    "recommendation": 4,
+    "recommendedMenus": []
   },
   {
     "id": "kaisen-ichiba",
     "name": "貝鮮市場",
     "buildingId": "green-plaza-takahashi-1-6-1",
     "genre": "和食",
-    "price": 1000,
-    "walkMinutes": 3,
-    "reason": "三崎港から届く魚介類や無農薬野菜を使った料理を掲げる海鮮料理店です。",
-    "note": "紹介文は店舗公開情報をもとに作成。ピンは住所番地の概略位置で、価格・徒歩分数も目安です。",
-    "tags": ["魚介", "海鮮", "丼もの"],
+    "budget": {
+      "min": 700,
+      "max": 700
+    },
+    "walkMinutes": 5,
+    "reason": "ランチは日替わり丼(700円)（大盛り無料、味噌汁付き）のみ。テーブルにあるもやしと漬けもが食べ放題。値上げ前は500円でおそらく恵比寿周辺でチェーン店以外では最安だったのだが微妙な価格になってしまった。提供は牛丼よりも早い。チェーン店以外に行きたいが、早く安く済ませたい日に。",
+    "note": "",
+    "tags": [
+      "丼"
+    ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/mij5JDvj1kCm7ntE6",
-    "mapPosition": { "x": 0.372, "y": 0.254 },
-    "isDemo": false
+    "mapPosition": {
+      "x": 0.372,
+      "y": 0.254
+    },
+    "isDemo": false,
+    "recommendation": 3,
+    "recommendedMenus": [
+      {
+        "name": "日替わり丼",
+        "price": 700,
+        "description": "海鮮が食べれるかと思いきや、鶏肉系の丼の頻度が高い。海鮮系はイワシ天丼など魚の天ぷらの場合が多い。"
+      }
+    ]
   }
 ]

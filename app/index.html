@@ -100,6 +100,17 @@
               </label>
             </div>
           </fieldset>
+
+          <fieldset class="filter-group filter-recommendation" data-filter-group="recommendation">
+            <legend>おすすめ度</legend>
+            <div class="chip-row">
+              <label class="filter-chip"><input type="checkbox" value="1" /><span>★1</span></label>
+              <label class="filter-chip"><input type="checkbox" value="2" /><span>★2</span></label>
+              <label class="filter-chip"><input type="checkbox" value="3" /><span>★3</span></label>
+              <label class="filter-chip"><input type="checkbox" value="4" checked /><span>★4</span></label>
+              <label class="filter-chip"><input type="checkbox" value="5" checked /><span>★5</span></label>
+            </div>
+          </fieldset>
         </div>
 
         <p id="active-filter-summary" class="active-filter-summary" aria-live="polite">
@@ -148,10 +159,17 @@
             <div class="store-add-fields">
               <label class="store-add-name">店舗名<input name="name" type="text" required maxlength="80" autocomplete="off" /></label>
               <label>ジャンル<select name="genre" required><option value="">選択してください</option></select></label>
-              <label>予算（円）<input name="price" type="number" required min="1" step="1" inputmode="numeric" /></label>
+              <label>予算下限（円）<input name="budgetMin" type="number" required min="1" step="1" inputmode="numeric" /></label>
+              <label>予算上限（円）<input name="budgetMax" type="number" required min="1" step="1" inputmode="numeric" /></label>
               <label>徒歩（分）<input name="walkMinutes" type="number" required min="1" step="1" inputmode="numeric" /></label>
+              <label>おすすめ度<select name="recommendation" required><option value="5">5（おすすめ）</option><option value="4" selected>4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label>
               <label class="store-add-link">Google マップの共有リンク<input name="googleMapsUrl" type="url" required maxlength="2048" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/…" /></label>
               <label class="store-add-note">おすすめ・メモ（任意）<textarea name="reason" rows="2" maxlength="400"></textarea></label>
+              <fieldset class="store-add-menu">
+                <legend>おすすめメニュー（任意）</legend>
+                <div data-menu-rows></div>
+                <button type="button" class="outline-button" data-add-menu>メニューを追加</button>
+              </fieldset>
             </div>
             <div class="store-add-position">
               <button id="pick-store-position" class="outline-button" type="button">地図でピン位置を選ぶ</button>
@@ -161,6 +179,7 @@
             <p id="store-add-error" role="status"></p>
             <div class="store-add-actions">
               <button class="primary-button" type="submit">店舗を保存</button>
+              <button class="outline-button" type="submit" data-request-export>保存して追加リクエストを書き出す</button>
               <button id="cancel-store-add" class="outline-button" type="button">キャンセル</button>
             </div>
           </form>
@@ -186,9 +205,11 @@
           </div>
           <div class="map-caption">
             <div class="map-caption-row">
-              <p>点線は会社から直線で約300m。「3件」などのバッジを押すと、近くの店舗を選べます。</p>
+              <p>店舗ピンはドラッグ、または Shift＋矢印キーで調整できます。位置の再指定は店舗詳細から行います。点線は会社から直線で約300m。「3件」などのバッジを押すと、近くの店舗を選べます。</p>
               <a class="outline-button map-external-link" href="https://maps.app.goo.gl/ctJAaupSGDUMLoUV8" target="_blank" rel="noopener noreferrer">会社周辺を Google マップで見る</a>
             </div>
+            <p id="store-reposition-help" hidden>地図上をクリックして新しい位置を指定してください。点線の内側を選びます。Esc キーで中止できます。</p>
+            <p id="map-position-status" role="status" aria-live="polite"></p>
             <p id="map-status" role="status" hidden>背景地図を読み込めませんでした。</p>
             <p class="map-credit">地図データ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
           </div>
@@ -233,6 +254,7 @@
               <button id="add-store" class="outline-button" type="button" aria-controls="store-add-form" aria-expanded="false">店舗を追加</button>
             </div>
           </div>
+          <p class="update-request-note">画面上の変更はこのブラウザーに保存されます。共有データへの反映は管理者が確認して行います。</p>
           <p id="store-add-status" class="store-add-status" role="status"></p>
           <div id="store-list" class="store-list" aria-live="polite"></div>
           <div id="list-empty" class="list-empty" hidden>
@@ -273,6 +295,8 @@
             <span class="store-price"></span>
             <span aria-hidden="true">·</span>
             <span class="store-walk"></span>
+            <span aria-hidden="true">·</span>
+            <span class="store-recommendation"></span>
           </span>
           <span class="store-tags"></span>
         </button>
@@ -286,7 +310,12 @@
     <div class="detail-facts">
       <div class="detail-fact"><span>ランチ予算</span><strong data-detail-price></strong></div>
       <div class="detail-fact"><span>会社から</span><strong data-detail-walk></strong></div>
+      <label class="detail-fact detail-recommendation"><span>おすすめ度</span><select data-detail-recommendation aria-label="おすすめ度 1〜5"></select></label>
     </div>
+    <section class="detail-section" data-detail-menu hidden>
+      <h3>おすすめメニュー</h3>
+      <ul></ul>
+    </section>
     <section class="detail-section" data-detail-tag-section>
       <h3>こんな日に</h3>
       <div class="detail-tags"></div>
@@ -296,6 +325,9 @@
       <p data-detail-note></p>
     </section>
     <p class="prototype-notice">UX 検証用の架空店舗です。</p>
+    <button class="outline-button detail-reposition-button" type="button" data-reposition-store>この店舗の位置を再指定</button>
+    <button class="outline-button detail-reposition-button" type="button" data-export-store-request>この店舗のリクエストを書き出す</button>
+    <p class="store-add-status" data-store-request-status role="status"></p>
   </template>
 
     <script type="module" src="./app.js"></script>

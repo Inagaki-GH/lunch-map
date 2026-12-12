@@ -1,5 +1,7 @@
 import { getGoogleMapsUrl } from "./google-maps.js";
 import { officeMap } from "./office-map.js";
+import { getStoreBudget, isStoreBudget, getRecommendedMenus, areRecommendedMenus,
+  readStoreFields, initRecommendedMenuEditor } from "./store-fields.js";
 
 const keyPrefix = "hirudoko.store.v1.";
 const owner = "store";
@@ -18,9 +20,11 @@ export function readRegisteredStores() {
         if (store?.id === key.slice(keyPrefix.length) && /^local-[\da-f-]+$/.test(store.id) &&
             typeof store.name === "string" && store.name && typeof store.genre === "string" &&
             Array.isArray(store.tags) &&
-            isInRange(store.mapPosition) && Number.isSafeInteger(store.price) && store.price > 0 &&
-            Number.isSafeInteger(store.walkMinutes) && store.walkMinutes > 0 && getGoogleMapsUrl(store.googleMapsUrl)) {
-          stores.push(store);
+            isInRange(store.mapPosition) && isStoreBudget(getStoreBudget(store)) && areRecommendedMenus(getRecommendedMenus(store)) &&
+            Number.isSafeInteger(store.walkMinutes) && store.walkMinutes > 0 &&
+            (store.recommendation == null || (Number.isInteger(store.recommendation) && store.recommendation >= 1 && store.recommendation <= 5)) &&
+            getGoogleMapsUrl(store.googleMapsUrl)) {
+          stores.push({ ...store, recommendation: store.recommendation ?? 4 });
         }
       } catch {
         // A malformed record does not prevent other registrations from loading.
@@ -34,6 +38,7 @@ export function readRegisteredStores() {
 
 export function initStoreRegistration(picker, setMobileView, onSave, onStorageChange) {
   const form = document.querySelector("#store-add-form");
+  const setMenus = initRecommendedMenuEditor(form);
   const open = document.querySelector("#add-store");
   const pick = document.querySelector("#pick-store-position");
   const status = document.querySelector("#store-position-status");
@@ -60,6 +65,7 @@ export function initStoreRegistration(picker, setMobileView, onSave, onStorageCh
     help.hidden = true;
     error.textContent = "";
     form.reset();
+    setMenus();
     nameField.setCustomValidity("");
     linkField.setCustomValidity("");
     showPosition();
@@ -107,10 +113,20 @@ export function initStoreRegistration(picker, setMobileView, onSave, onStorageCh
       field.reportValidity();
       return;
     }
-    const price = Number(data.get("price"));
+    const { budget, recommendedMenus } = readStoreFields(data);
     const walkMinutes = Number(data.get("walkMinutes"));
-    if (!Number.isSafeInteger(price) || !Number.isSafeInteger(walkMinutes) || price < 1 || walkMinutes < 1) {
-      error.textContent = "予算と徒歩分数は正の整数で入力してください。";
+    const recommendation = Number(data.get("recommendation"));
+    if (!isStoreBudget(budget)) {
+      error.textContent = "予算の下限と上限は正の整数で、上限は下限以上にしてください。";
+      return;
+    }
+    if (!areRecommendedMenus(recommendedMenus)) {
+      error.textContent = "各おすすめメニューの名称・価格・紹介文を入力してください。";
+      return;
+    }
+    if (!Number.isSafeInteger(walkMinutes) || walkMinutes < 1 ||
+        !Number.isInteger(recommendation) || recommendation < 1 || recommendation > 5) {
+      error.textContent = "予算・徒歩分数とおすすめ度を正しく入力してください。";
       return;
     }
     if (!position) {
@@ -120,7 +136,8 @@ export function initStoreRegistration(picker, setMobileView, onSave, onStorageCh
     }
 
     const store = {
-      id: `local-${crypto.randomUUID()}`, name, genre: genreField.value, price, walkMinutes,
+      id: `local-${crypto.randomUUID()}`, name, genre: genreField.value, budget, walkMinutes,
+      recommendation, recommendedMenus,
       reason: data.get("reason").trim(), note: "", tags: [], isDemo: false, googleMapsUrl,
       mapPosition: position, coordinates: null, createdAt: Date.now(),
     };
@@ -131,7 +148,7 @@ export function initStoreRegistration(picker, setMobileView, onSave, onStorageCh
       return;
     }
     close();
-    onSave(store);
+    onSave(store, event.submitter?.hasAttribute("data-request-export") ?? false);
   });
 
   window.addEventListener("storage", (event) => {

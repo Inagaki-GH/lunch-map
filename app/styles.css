@@ -207,7 +207,7 @@ a:focus-visible {
 
 .filter-groups {
   display: grid;
-  grid-template-columns: 1.2fr 1.35fr 1fr;
+  grid-template-columns: 1.2fr 1.35fr 1fr 1.4fr;
   gap: 24px;
   margin-top: 18px;
 }
@@ -541,7 +541,15 @@ a:focus-visible {
   transform: translateX(-50%) rotate(-2deg);
 }
 
-.map-office .landmark-label { background: #315746; color: #fffdf5; }
+.map-office .landmark-label {
+  top: clamp(-28px, -3vw, -15px);
+  padding: 1px 3px;
+  color: #fffdf5;
+  background: #315746;
+  font-size: 0.54rem;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
 a.landmark-label {
   pointer-events: auto;
   text-decoration: underline;
@@ -566,9 +574,34 @@ a.landmark-label:hover { background: #e6efdd; }
 
 .map-leader-layer {
   position: absolute;
-  z-index: 1;
+  z-index: 4;
   inset: 0;
   pointer-events: none;
+}
+
+.map-marker-leader-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.map-marker-leader-path {
+  fill: none;
+  stroke: var(--coral-dark);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-marker-leader-halo {
+  fill: none;
+  stroke: #fffdf5;
+  stroke-width: 5.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .map-marker-leader {
@@ -610,10 +643,9 @@ a.landmark-label:hover { background: #e6efdd; }
 
 .map-marker::before {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 23px;
+  height: 23px;
   box-sizing: border-box;
-  border: 3px solid #fff;
   border-radius: 50% 50% 50% 10%;
   background: var(--coral);
   box-shadow: 0 3px 5px #5d35233e;
@@ -623,16 +655,30 @@ a.landmark-label:hover { background: #e6efdd; }
 
 .map-marker-label { position: relative; }
 
+.map-marker-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-marker-draggable:active { cursor: grabbing; }
+.map-marker.is-dragging { z-index: 10; will-change: left, top; }
+.map-leader-layer.is-pin-dragging .map-marker-leader-svg { visibility: hidden; }
+
 .map-marker-group::before {
-  width: 42px;
-  height: 42px;
+  width: 29px;
+  height: 29px;
   transform: none;
   border-radius: 50%;
   border: 2px solid #fff;
   background: var(--navy-2);
 }
 
-.map-marker-group { font-size: 0.75rem; }
+.map-marker-group {
+  font-size: 0.62rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
 
 .map-marker:hover,
 .map-marker:focus-visible,
@@ -736,6 +782,16 @@ a.landmark-label:hover { background: #e6efdd; }
   margin-top: 6px;
   font-size: 0.75rem;
 }
+
+.map-caption #store-reposition-help:not([hidden]) {
+  padding: 8px 10px;
+  color: var(--navy-2);
+  background: #fff9e9;
+  border: 1px solid #bdc5ae;
+  border-radius: 6px;
+}
+
+.detail-reposition-button { margin-top: 16px; }
 
 .map-position-picker {
   position: absolute;
@@ -903,6 +959,22 @@ a.landmark-label:hover { background: #e6efdd; }
 .store-add-name,
 .store-add-link { grid-column: span 2; }
 .store-add-note { grid-column: 1 / -1; }
+.store-add-menu {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.menu-edit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.menu-description,
+.menu-edit-row button { grid-column: 1 / -1; }
+.menu-edit-row button { justify-self: start; }
 .store-add-fields textarea { resize: vertical; }
 
 .store-add-position,
@@ -925,6 +997,12 @@ a.landmark-label:hover { background: #e6efdd; }
 
 #store-add-error { margin: 8px 0 0; color: var(--coral-dark); }
 .store-add-status { margin: 0; padding: 9px 16px; background: var(--mint-soft); }
+.update-request-note {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
 #store-add-error:empty,
 .store-add-status:empty,
 .store-reason[hidden],
@@ -1015,6 +1093,11 @@ a.landmark-label:hover { background: #e6efdd; }
   font-weight: 800;
 }
 
+.store-recommendation {
+  color: #94641a;
+  font-weight: 800;
+}
+
 .store-name {
   display: block;
   margin-top: 9px;
@@ -1034,6 +1117,7 @@ a.landmark-label:hover { background: #e6efdd; }
 
 .store-meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 11px;
   color: var(--ink);
@@ -1192,6 +1276,17 @@ a.landmark-label:hover { background: #e6efdd; }
 
 .detail-fact strong {
   margin-top: 5px;
+}
+
+.detail-recommendation select {
+  width: 100%;
+  margin-top: 5px;
+  padding: 7px 9px;
+  color: var(--navy-2);
+  background: #fff;
+  border: 1px solid #d8deea;
+  border-radius: 9px;
+  font: inherit;
 }
 
 .detail-section {

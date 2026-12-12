@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ひるどこ 店舗管理</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f7f3e9; color: #25352e; font: 16px/1.6 system-ui, sans-serif; }
+    main { width: min(860px, calc(100% - 32px)); margin: 36px auto; }
+    section { padding: 20px; margin: 16px 0; background: #fffdfa; border: 1px solid #ded7c6; border-radius: 12px; }
+    h1, h2, p { margin: 0 0 12px; }
+    h2 { font-size: 1.15rem; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+    .wide { grid-column: 1 / -1; }
+    fieldset { min-width: 0; margin: 16px 0 0; border: 1px solid #ded7c6; border-radius: 6px; }
+    .menu-edit-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px 12px; margin-bottom: 12px; }
+    .menu-description { grid-column: 1 / -1; }
+    .menu-edit-row button { justify-self: start; grid-column: 1 / -1; }
+    label { display: block; }
+    input, select, textarea, button { font: inherit; color: inherit; }
+    input, select, textarea { display: block; width: 100%; padding: 6px 9px; border: 1px solid #9b9a87; border-radius: 5px; background: white; }
+    button { padding: 6px 12px; border: 1px solid #708575; border-radius: 6px; background: #edf2eb; cursor: pointer; }
+    button[type=submit] { color: white; background: #315746; }
+    button:disabled { opacity: .55; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    #status { min-height: 1.6em; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ひるどこ 店舗管理</h1>
+  <p>ローカルの共有用店舗ファイルを編集します。保存後はランチマップを再読み込みして確認できます。</p>
+  <section aria-labelledby="choose">
+    <h2 id="choose">編集する店舗</h2>
+    <div class="fields">
+      <label>登録済み店舗<select id="stores" disabled></select></label>
+      <label>店舗リクエスト（JSON）<input id="request" type="file" accept=".json,application/json" disabled></label>
+    </div>
+    <div class="actions"><button id="add" type="button" disabled>新規店舗を入力</button></div>
+  </section>
+  <p id="status" role="status">店舗データを読み込み中です。</p>
+  <section id="editor" hidden>
+    <h2 id="edit-title">店舗情報</h2>
+    <form id="store-form">
+      <div class="fields">
+        <label>店舗ID<input name="id" required pattern="[a-z0-9][a-z0-9\-]*"></label>
+        <label>店舗名<input name="name" required maxlength="80"></label>
+        <label>ジャンル<select name="genre" required></select></label>
+        <label>予算下限（円）<input name="budgetMin" type="number" required min="1" step="1"></label>
+        <label>予算上限（円）<input name="budgetMax" type="number" required min="1" step="1"></label>
+        <label>徒歩（分）<input name="walkMinutes" type="number" required min="1" step="1"></label>
+        <label>おすすめ度<input name="recommendation" type="number" required min="1" max="5" step="1"></label>
+        <label>地図位置 X（左から 0〜1）<input name="x" type="number" required min="0" max="1" step="any"></label>
+        <label>地図位置 Y（上から 0〜1）<input name="y" type="number" required min="0" max="1" step="any"></label>
+        <label class="wide">Google マップの共有リンク<input name="googleMapsUrl" type="url"></label>
+        <label class="wide">紹介文<textarea name="reason" rows="2" maxlength="400"></textarea></label>
+        <label class="wide">補足メモ<textarea name="note" rows="2"></textarea></label>
+        <label class="wide">タグ（1行に1つ）<textarea name="tags" rows="2"></textarea></label>
+      </div>
+      <fieldset>
+        <legend>おすすめメニュー（任意）</legend>
+        <div data-menu-rows></div>
+        <button type="button" data-add-menu>メニューを追加</button>
+      </fieldset>
+      <h3>保存される変更</h3>
+      <pre id="diff"></pre>
+      <button type="submit">この店舗を保存</button>
+    </form>
+  </section>
+</main>
+<script type="module" src="/admin.js"></script>
+</body>
+</html>
