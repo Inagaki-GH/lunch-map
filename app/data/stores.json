@@ -17,6 +17,12 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/4XWwXc8Q6LR5jMg79",
+    "googleMapsPlaceId": "ChIJBa7hq0OLGGARIWz-0nF9YWw",
+    "lunchHours": {
+      "schedule": "月〜金 11:30〜14:00／土 12:00〜14:00（L.O. 13:30）\n祝前日のランチは営業情報を要確認。日・祝は休み。",
+      "sourceUrl": "https://kuuga.owst.jp/",
+      "checkedOn": "2026-12-12"
+    },
     "mapPosition": {
       "x": 0.345,
       "y": 0.307
@@ -49,6 +55,12 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/bVC3Qf4UQy2WyRRf7",
+    "googleMapsPlaceId": "ChIJH9gkOhWLGGARVOtXXJIZMDw",
+    "lunchHours": {
+      "schedule": "11:30〜14:30（L.O. 14:00）",
+      "sourceUrl": "https://www.foodgate.net/shop/sorano",
+      "checkedOn": "2026-12-12"
+    },
     "mapPosition": {
       "x": 0.524,
       "y": 0.635
@@ -84,6 +96,12 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/d6nmCdHTcCTjxLSy6",
+    "googleMapsPlaceId": "ChIJu2Jjf1eLGGARJfjysgxdXrg",
+    "lunchHours": {
+      "schedule": "11:30〜14:00（L.O. 13:30）\n月曜定休。祝日の営業は店舗に確認。",
+      "sourceUrl": "https://restaurant.ikyu.com/111249/highlights",
+      "checkedOn": "2026-12-12"
+    },
     "mapPosition": {
       "x": 0.435,
       "y": 0.543
@@ -119,6 +137,12 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/AJgdG88eziWWVPVj7",
+    "googleMapsPlaceId": "ChIJN6reqGqLGGARynhVQvYLTx8",
+    "lunchHours": {
+      "schedule": "11:30〜15:00",
+      "sourceUrl": "https://www.gems-portal.com/ebisu/shop/fragante-humo.html",
+      "checkedOn": "2026-12-12"
+    },
     "mapPosition": {
       "x": 0.435,
       "y": 0.543
@@ -152,6 +176,7 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/pPnKFL9ktnRahdocA",
+    "googleMapsPlaceId": "ChIJFzRwT8iLGGAReYpmE9SJY2g",
     "mapPosition": {
       "x": 0.372,
       "y": 0.254
@@ -184,6 +209,12 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/nQFBmmwkqc4mWtKq5",
+    "googleMapsPlaceId": "ChIJ--gb0UGLGGARYisuJQ1c7Zs",
+    "lunchHours": {
+      "schedule": "11:30〜15:30（L.O. 15:00）",
+      "sourceUrl": "https://www.foodgate.net/shop/yamachou",
+      "checkedOn": "2026-12-12"
+    },
     "mapPosition": {
       "x": 0.365,
       "y": 0.229
@@ -214,6 +245,7 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/baXMUEvBZodmfpvr6",
+    "googleMapsPlaceId": "ChIJw433RESLGGARouzrzt0jg_A",
     "mapPosition": {
       "x": 0.573,
       "y": 0.518
@@ -246,6 +278,7 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/MhupQ6HVYyAditpB6",
+    "googleMapsPlaceId": "ChIJqwtZLWuLGGAR-zdGq3Y11F4",
     "mapPosition": {
       "x": 0.662,
       "y": 0.414
@@ -271,6 +304,12 @@
     ],
     "coordinates": null,
     "googleMapsUrl": "https://maps.app.goo.gl/mij5JDvj1kCm7ntE6",
+    "googleMapsPlaceId": "ChIJEV0U00GLGGARcxw3AAytlsA",
+    "lunchHours": {
+      "schedule": "月〜金 11:30〜14:00",
+      "sourceUrl": "https://www.ebisu-kaisenichiba.com/",
+      "checkedOn": "2026-12-12"
+    },
     "mapPosition": {
       "x": 0.372,
       "y": 0.254

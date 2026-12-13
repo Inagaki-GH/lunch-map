@@ -16,6 +16,7 @@ const labels = {
   id: "店舗ID", name: "店舗名", genre: "ジャンル", budget: "予算", walkMinutes: "徒歩分数",
   recommendation: "おすすめ度", googleMapsUrl: "Google マップ", reason: "紹介文",
   note: "補足メモ", tags: "タグ", mapPosition: "地図位置", recommendedMenus: "おすすめメニュー",
+  lunchHours: "ランチ営業", googleMapsPlaceId: "店舗のGoogleマップ Place ID",
 };
 let data;
 let baseline = null;
@@ -24,6 +25,9 @@ function draft() {
   const values = new FormData(form);
   const value = (name) => values.get(name).trim();
   const number = (name) => value(name) === "" ? null : Number(value(name));
+  const schedule = value("lunchSchedule");
+  const sourceUrl = value("lunchSourceUrl");
+  const checkedOn = value("lunchCheckedOn");
   return {
     id: value("id"), name: value("name"), genre: value("genre"),
     ...readStoreFields(values),
@@ -31,6 +35,8 @@ function draft() {
     googleMapsUrl: value("googleMapsUrl") || null, reason: value("reason"), note: value("note"),
     tags: value("tags").split("\n").map((tag) => tag.trim()).filter(Boolean),
     mapPosition: { x: number("x"), y: number("y") },
+    lunchHours: schedule || sourceUrl || checkedOn ? { schedule, sourceUrl, checkedOn } : null,
+    googleMapsPlaceId: value("googleMapsPlaceId") || null,
   };
 }
 
@@ -53,7 +59,7 @@ function openStore(store, previous = null) {
   title.textContent = previous ? `${previous.name}を編集` : "店舗を追加";
   form.reset();
   for (const key of Object.keys(labels)) {
-    if (["mapPosition", "tags", "budget", "recommendedMenus"].includes(key)) continue;
+    if (["mapPosition", "tags", "budget", "recommendedMenus", "lunchHours"].includes(key)) continue;
     field(key).value = store[key] ?? "";
   }
   field("id").readOnly = Boolean(previous);
@@ -64,6 +70,9 @@ function openStore(store, previous = null) {
   field("x").value = store.mapPosition?.x ?? "";
   field("y").value = store.mapPosition?.y ?? "";
   field("tags").value = (store.tags ?? []).join("\n");
+  field("lunchSchedule").value = store.lunchHours?.schedule ?? "";
+  field("lunchSourceUrl").value = store.lunchHours?.sourceUrl ?? "";
+  field("lunchCheckedOn").value = store.lunchHours?.checkedOn ?? "";
   editor.hidden = false;
   showDiff();
 }

@@ -59,6 +59,16 @@
         <label class="wide">補足メモ<textarea name="note" rows="2"></textarea></label>
         <label class="wide">タグ（1行に1つ）<textarea name="tags" rows="2"></textarea></label>
       </div>
+      <fieldset class="fields">
+        <legend>ランチ営業（任意）</legend>
+        <label class="wide">曜日・提供時間・ラストオーダー<textarea name="lunchSchedule" rows="2" maxlength="200" placeholder="例：月〜金 11:30〜14:00（L.O. 13:30）"></textarea></label>
+        <label>出典リンク<input name="lunchSourceUrl" type="url" maxlength="2048"></label>
+        <label>確認日<input name="lunchCheckedOn" type="date"></label>
+      </fieldset>
+      <fieldset class="fields">
+        <legend>徒歩ルートの目的地（任意）</legend>
+        <label class="wide">店舗のGoogleマップ Place ID<input name="googleMapsPlaceId" autocomplete="off" spellcheck="false"></label>
+      </fieldset>
       <fieldset>
         <legend>おすすめメニュー（任意）</legend>
         <div data-menu-rows></div>

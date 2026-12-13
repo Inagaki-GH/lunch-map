@@ -85,7 +85,7 @@ createServer(async (request, response) => {
     if (operation === "update" && index === -1) throw new Error("対象店舗が見つかりません。");
     if (operation !== "add" && operation !== "update") throw new Error("追加または更新を選んでください。");
     const { id, name, genre, budget, walkMinutes, recommendation, reason, note, tags,
-      googleMapsUrl, mapPosition } = store;
+      googleMapsUrl, mapPosition, lunchHours, googleMapsPlaceId } = store;
     const menus = getRecommendedMenus(store);
     if (!areRecommendedMenus(menus)) throw new Error("各おすすめメニューの名称・価格・紹介文を入力してください。");
     const record = {
@@ -95,6 +95,17 @@ createServer(async (request, response) => {
       recommendedMenus: menus.map(({ name, price, description }) => ({ name, price, description })),
       mapPosition: { x: mapPosition?.x, y: mapPosition?.y },
     };
+    if (Object.hasOwn(store, "lunchHours")) {
+      if (lunchHours == null) delete record.lunchHours;
+      else record.lunchHours = {
+        schedule: lunchHours.schedule, sourceUrl: lunchHours.sourceUrl, checkedOn: lunchHours.checkedOn,
+      };
+    }
+    if (Object.hasOwn(store, "googleMapsPlaceId")) {
+      if (googleMapsPlaceId == null) delete record.googleMapsPlaceId;
+      else record.googleMapsPlaceId = googleMapsPlaceId;
+    }
+    delete record.routePosition;
     delete record.price;
     delete record.recommendedMenu;
     stores = [...current.stores];

@@ -1,6 +1,6 @@
 import { officeMap } from "../office-map.js";
-import { getGoogleMapsUrl } from "../google-maps.js";
-import { getStoreBudget, isStoreBudget, getRecommendedMenus, areRecommendedMenus } from "../store-fields.js";
+import { getGoogleMapsUrl, isGoogleMapsPlaceId } from "../google-maps.js";
+import { getStoreBudget, isStoreBudget, getRecommendedMenus, areRecommendedMenus, isLunchHours } from "../store-fields.js";
 
 export const allowedGenres = ["和食", "麺", "洋食", "アジア"];
 
@@ -41,6 +41,12 @@ export function validateStores(stores) {
       throw new Error(`${id}: 店舗位置は会社から約300mの範囲内にしてください。`);
     }
     if (coordinates !== null) throw new Error(`${id}: coordinates は null にしてください。`);
+    if (store.googleMapsPlaceId != null && !isGoogleMapsPlaceId(store.googleMapsPlaceId)) {
+      throw new Error(`${id}: 徒歩ルートの目的地にはGoogleマップのPlace IDを入力してください。`);
+    }
+    if (store.lunchHours != null && !isLunchHours(store.lunchHours)) {
+      throw new Error(`${id}: ランチ営業情報・HTTPSの出典リンク・確認日を入力してください。`);
+    }
     if (googleMapsUrl != null) {
       const url = getGoogleMapsUrl(googleMapsUrl);
       if (!url || mapsLinks.has(url)) throw new Error(`${id}: Google マップのリンクが不正か重複しています。`);

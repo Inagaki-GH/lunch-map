@@ -1,5 +1,19 @@
 const isYenAmount = (value) => Number.isSafeInteger(value) && value > 0;
 
+export function isLunchHours(hours) {
+  if (typeof hours?.schedule !== "string" || !hours.schedule.trim() || hours.schedule.length > 200 ||
+      typeof hours.sourceUrl !== "string" || hours.sourceUrl.length > 2048 ||
+      typeof hours.checkedOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(hours.checkedOn)) return false;
+  try {
+    const url = new URL(hours.sourceUrl);
+    const date = new Date(`${hours.checkedOn}T00:00:00Z`);
+    return url.protocol === "https:" && !url.username && !url.password &&
+      date.toISOString().slice(0, 10) === hours.checkedOn;
+  } catch {
+    return false;
+  }
+}
+
 export function getStoreBudget(store) {
   return store.budget ?? { min: store.price, max: store.price };
 }

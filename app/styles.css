@@ -267,6 +267,37 @@ a:focus-visible {
   border-color: var(--navy-2);
 }
 
+.tag-filter {
+  display: grid;
+  gap: 6px;
+  max-width: 24rem;
+  margin-top: 16px;
+}
+
+.tag-filter label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.tag-filter input,
+.tag-filter select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.tag-filter input:focus-visible,
+.tag-filter select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--focus) 64%, transparent);
+  outline-offset: 3px;
+}
+
 .active-filter-summary {
   margin: 15px 0 0;
   padding-top: 12px;
@@ -1123,6 +1154,21 @@ a.landmark-label:hover { background: #e6efdd; }
   color: var(--ink);
   font-size: 0.83rem;
   font-weight: 800;
+}
+
+.store-lunch-hours {
+  white-space: pre-line;
+}
+
+.store-card .store-lunch-hours:not([hidden]) {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.lunch-hours-source {
+  font-size: 0.82rem;
 }
 
 .store-tags {

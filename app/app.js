@@ -1,10 +1,10 @@
-import { renderOfficeMap } from "./office-map.js";
+import { officeMap, renderOfficeMap } from "./office-map.js";
 import { initLandmarks } from "./landmarks.js";
-import { getGoogleMapsUrl } from "./google-maps.js";
+import { getGoogleMapsUrl, getWalkingDirectionsUrl } from "./google-maps.js";
 import { createMapPositionPicker } from "./map-position.js";
 import { initStoreRegistration, readRegisteredStores } from "./store-registration.js";
 import { layoutStorePins, pinSize } from "./pin-layout.js";
-import { getStoreBudget, getRecommendedMenus } from "./store-fields.js";
+import { getStoreBudget, getRecommendedMenus, isLunchHours } from "./store-fields.js";
 
 const mapFrame = document.querySelector(".map-frame");
 const mapPicker = createMapPositionPicker(mapFrame);
@@ -35,6 +35,8 @@ const elements = {
   markerLayer: document.querySelector("#marker-layer"),
   leaderLayer: document.querySelector("#marker-leaders"),
   clearFilters: document.querySelector("#clear-filters"),
+  tagSearch: document.querySelector("#tag-search"),
+  tagSuggestions: document.querySelector("#tag-suggestions"),
   activeFilterSummary: document.querySelector("#active-filter-summary"),
   mapEmpty: document.querySelector("#map-empty"),
   listEmpty: document.querySelector("#list-empty"),
@@ -65,7 +67,13 @@ function matchesWalkBucket(value, buckets) {
   );
 }
 
+function normalizeTagSearch(value) {
+  return typeof value === "string" ? value.normalize("NFKC").toLowerCase().trim() : "";
+}
+
 function getFilteredStores() {
+  const tagQuery = normalizeTagSearch(elements.tagSearch.value);
+  const selectedTag = normalizeTagSearch(elements.tagSuggestions.value);
   return state.stores.filter((store) => {
     const { min, max } = getStoreBudget(store);
     const budget = state.filters.budget;
@@ -77,7 +85,11 @@ function getFilteredStores() {
     const matchesWalk = matchesWalkBucket(store.walkMinutes, state.filters.walk);
     const matchesRecommendation = state.filters.recommendation.size === 0 ||
       state.filters.recommendation.has(String(store.recommendation));
-    return matchesBudget && matchesGenre && matchesWalk && matchesRecommendation;
+    const matchesTag = !tagQuery || store.tags.some((tag) => {
+      const normalized = normalizeTagSearch(tag);
+      return selectedTag ? normalized === selectedTag : normalized.includes(tagQuery);
+    });
+    return matchesBudget && matchesGenre && matchesWalk && matchesRecommendation && matchesTag;
   });
 }
 
@@ -171,12 +183,20 @@ function renderSelection() {
 
 function openDetail(store) {
   const mapsUrl = getGoogleMapsUrl(store.googleMapsUrl);
+  const walkingUrl = getWalkingDirectionsUrl(officeMap, store);
   const detail = document.querySelector("#store-detail-template").content.cloneNode(true);
   detail.querySelector(".detail-genre").textContent = store.genre;
   detail.querySelector("#detail-name").textContent = store.name;
   detail.querySelector(".detail-lead").textContent = store.reason;
   detail.querySelector(".detail-lead").hidden = !store.reason;
   detail.querySelector("[data-detail-price]").textContent = formatBudget(store);
+  if (isLunchHours(store.lunchHours)) {
+    const lunch = detail.querySelector("[data-detail-lunch]");
+    lunch.hidden = false;
+    lunch.querySelector("[data-lunch-schedule]").textContent = store.lunchHours.schedule;
+    lunch.querySelector("a").href = store.lunchHours.sourceUrl;
+    lunch.querySelector("span").textContent = `（${store.lunchHours.checkedOn} 確認）`;
+  }
   const menus = getRecommendedMenus(store);
   const menuSection = detail.querySelector("[data-detail-menu]");
   menuSection.hidden = menus.length === 0;
@@ -222,13 +242,14 @@ function openDetail(store) {
   });
   elements.detailContent.replaceChildren(detail);
 
-  if (mapsUrl) {
+  for (const [url, label] of [[walkingUrl, "会社からの徒歩ルートを開く"], [mapsUrl, "Google マップで店舗を見る"]]) {
+    if (!url) continue;
     const link = document.createElement("a");
     link.className = "outline-button map-external-link";
-    link.href = mapsUrl;
+    link.href = url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = "Google マップで店舗を見る";
+    link.textContent = label;
     elements.detailContent.append(link);
   }
 
@@ -377,7 +398,9 @@ function renderStores(stores) {
     const cardButton = card.querySelector(".store-card-button");
     card.dataset.storeCard = store.id;
     cardButton.dataset.storeId = store.id;
-    cardButton.setAttribute("aria-label", `${store.name}、予算${formatBudget(store)}、徒歩${store.walkMinutes}分。詳細を見る`);
+    const lunchSchedule = isLunchHours(store.lunchHours) ? store.lunchHours.schedule : "";
+    const lunchLabel = lunchSchedule ? `、ランチ営業 ${lunchSchedule.replace(/\n/g, "、")}` : "";
+    cardButton.setAttribute("aria-label", `${store.name}、予算${formatBudget(store)}、徒歩${store.walkMinutes}分${lunchLabel}。詳細を見る`);
     card.querySelector(".store-index").textContent = displayNumber;
     card.querySelector(".store-genre").textContent = store.genre;
     card.querySelector(".store-sample").hidden = store.isDemo === false;
@@ -387,6 +410,9 @@ function renderStores(stores) {
     card.querySelector(".store-price").textContent = formatBudget(store);
     card.querySelector(".store-walk").textContent = `徒歩 ${store.walkMinutes} 分`;
     card.querySelector(".store-recommendation").textContent = `★ ${store.recommendation}/5`;
+    const lunchHours = card.querySelector(".store-lunch-hours");
+    lunchHours.hidden = !lunchSchedule;
+    if (lunchSchedule) lunchHours.textContent = `ランチ ${lunchSchedule}`;
     card.querySelector(".store-tags").append(createTags(store.tags.slice(0, 3)));
     card.querySelector(".store-tags").hidden = !store.tags.length;
     cardButton.addEventListener("click", () => selectStore(store.id, cardButton));
@@ -749,10 +775,12 @@ function getActiveFilterLabels() {
 function render() {
   const stores = getFilteredStores();
   const activeLabels = getActiveFilterLabels();
+  const tagQuery = elements.tagSearch.value.trim();
+  if (tagQuery) activeLabels.push(`タグ「${tagQuery}」`);
   const recommendationIsDefault = state.filters.recommendation.size === 2 &&
     state.filters.recommendation.has("4") && state.filters.recommendation.has("5");
   const hasFilters = state.filters.budget.size > 0 || state.filters.genre.size > 0 ||
-    state.filters.walk.size > 0 || !recommendationIsDefault;
+    state.filters.walk.size > 0 || !recommendationIsDefault || Boolean(tagQuery);
 
   if (state.selectedId && !stores.some((store) => store.id === state.selectedId)) {
     closeDetail({ restoreFocus: false, clearSelection: true });
@@ -762,7 +790,9 @@ function render() {
   elements.listCount.textContent = `${stores.length}件`;
   elements.clearFilters.disabled = !hasFilters;
   elements.activeFilterSummary.textContent = hasFilters
-    ? `選択中：${activeLabels.join("、")}（項目間は AND、同じ項目内は OR）`
+    ? activeLabels.length
+      ? `選択中：${activeLabels.join("、")}（項目間は AND、同じ項目内は OR）`
+      : "条件未選択：すべての候補を表示中"
     : "初期設定：おすすめ度4以上を表示中";
   elements.mapEmpty.hidden = stores.length > 0;
   elements.listEmpty.hidden = stores.length > 0;
@@ -771,6 +801,8 @@ function render() {
 }
 
 function clearFilters() {
+  elements.tagSearch.value = "";
+  elements.tagSuggestions.value = "";
   Object.values(state.filters).forEach((filterSet) => filterSet.clear());
   state.filters.recommendation.add("4");
   state.filters.recommendation.add("5");
@@ -807,11 +839,32 @@ function refreshStores() {
     recommendation: recommendationOverrides[store.id] ?? store.recommendation ?? 4,
     displayNumber: index + 1,
   }));
+  const tags = new Map();
+  for (const store of state.stores) {
+    for (const tag of store.tags) {
+      const key = normalizeTagSearch(tag);
+      if (key && !tags.has(key)) tags.set(key, tag.trim());
+    }
+  }
+  const suggestions = [...tags.values()].sort((a, b) => a.localeCompare(b, "ja"));
+  const chosenTag = elements.tagSuggestions.value;
+  const prompt = suggestions.length ? "登録済みのタグから選ぶ" : "登録済みのタグがありません";
+  elements.tagSuggestions.replaceChildren(new Option(prompt, ""), ...suggestions.map((tag) => new Option(tag, tag)));
+  elements.tagSuggestions.value = suggestions.includes(chosenTag) ? chosenTag : "";
+  elements.tagSuggestions.disabled = suggestions.length === 0;
   document.querySelector("#sample-badge").hidden = !state.stores.some((store) => store.isDemo !== false);
   render();
 }
 
 function bindEvents() {
+  elements.tagSearch.addEventListener("input", () => {
+    elements.tagSuggestions.value = "";
+    render();
+  });
+  elements.tagSuggestions.addEventListener("change", () => {
+    elements.tagSearch.value = elements.tagSuggestions.value;
+    render();
+  });
   document.querySelectorAll("[data-filter-group]").forEach((group) => {
     const filterName = group.dataset.filterGroup;
     group.addEventListener("change", (event) => {

@@ -1,3 +1,21 @@
+export function isGoogleMapsPlaceId(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value);
+}
+
+export function getWalkingDirectionsUrl(origin, store) {
+  const { name, googleMapsPlaceId } = store;
+  if (!isGoogleMapsPlaceId(googleMapsPlaceId)) return null;
+  const url = new URL("https://www.google.com/maps/dir/");
+  url.search = new URLSearchParams({
+    api: "1",
+    origin: `${origin.latitude},${origin.longitude}`,
+    destination: name,
+    destination_place_id: googleMapsPlaceId,
+    travelmode: "walking",
+  }).toString();
+  return url.href;
+}
+
 export function getGoogleMapsUrl(value) {
   if (typeof value !== "string" || !value.trim()) return null;
 

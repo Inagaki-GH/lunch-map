@@ -113,6 +113,14 @@
           </fieldset>
         </div>
 
+        <div class="tag-filter">
+          <label for="tag-search">タグ検索</label>
+          <input id="tag-search" type="search" placeholder="例：ハンバーグ" autocomplete="off" />
+          <select id="tag-suggestions" aria-label="登録済みのタグから選ぶ" disabled>
+            <option value="">登録済みのタグから選ぶ</option>
+          </select>
+        </div>
+
         <p id="active-filter-summary" class="active-filter-summary" aria-live="polite">
           条件未選択：すべての候補を表示中
         </p>
@@ -298,6 +306,7 @@
             <span aria-hidden="true">·</span>
             <span class="store-recommendation"></span>
           </span>
+          <span class="store-lunch-hours" hidden></span>
           <span class="store-tags"></span>
         </button>
       </article>
@@ -312,6 +321,11 @@
       <div class="detail-fact"><span>会社から</span><strong data-detail-walk></strong></div>
       <label class="detail-fact detail-recommendation"><span>おすすめ度</span><select data-detail-recommendation aria-label="おすすめ度 1〜5"></select></label>
     </div>
+    <section class="detail-section" data-detail-lunch hidden>
+      <h3>ランチ営業</h3>
+      <p class="store-lunch-hours" data-lunch-schedule></p>
+      <p class="lunch-hours-source"><a target="_blank" rel="noopener noreferrer">営業時間の出典</a> <span></span></p>
+    </section>
     <section class="detail-section" data-detail-menu hidden>
       <h3>おすすめメニュー</h3>
       <ul></ul>
