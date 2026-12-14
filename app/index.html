@@ -191,18 +191,27 @@
               <button id="cancel-store-add" class="outline-button" type="button">キャンセル</button>
             </div>
           </form>
-          <div class="map-frame">
-            <canvas class="map-drawing" aria-hidden="true"></canvas>
-            <div id="map-radius" class="map-radius" aria-hidden="true"></div>
-            <div id="marker-leaders" class="map-leader-layer" aria-hidden="true"></div>
-            <div class="map-north" aria-hidden="true"><span>北</span><i></i></div>
-            <div class="map-landmark map-office">
-              <span class="landmark-art" data-kind="building" aria-hidden="true"></span>
-              <span class="landmark-label">会社</span>
+          <div class="map-zoom" role="group" aria-label="地図の拡大縮小">
+            <button class="outline-button" data-zoom-out type="button" aria-label="地図を縮小" disabled>−</button>
+            <input id="map-zoom-level" type="range" min="100" max="300" step="1" value="100" aria-label="地図の倍率" aria-valuetext="100%">
+            <button class="outline-button" data-zoom-in type="button" aria-label="地図を拡大">＋</button>
+            <output for="map-zoom-level" aria-hidden="true">100%</output>
+            <button class="outline-button" data-zoom-reset type="button" disabled>全体表示</button>
+          </div>
+          <div class="map-frame" tabindex="0" role="region" aria-label="ランチ地図" aria-describedby="map-navigation-help">
+            <div class="map-world">
+              <canvas class="map-drawing" aria-hidden="true"></canvas>
+              <div id="map-radius" class="map-radius" aria-hidden="true"></div>
+              <div class="map-landmark map-office">
+                <span class="landmark-art" data-kind="building" aria-hidden="true"></span>
+                <span class="landmark-label">会社</span>
+              </div>
+              <div id="landmark-layer" class="landmark-layer"></div>
+              <span id="selected-store-position" class="selected-store-position" aria-hidden="true" hidden></span>
+              <div id="marker-layer" class="marker-layer"></div>
+              <span id="map-position-crosshair" class="map-position-crosshair" aria-hidden="true" hidden></span>
             </div>
-            <div id="landmark-layer" class="landmark-layer"></div>
-            <div id="marker-layer" class="marker-layer"></div>
-            <span id="map-position-crosshair" class="map-position-crosshair" aria-hidden="true" hidden></span>
+            <div class="map-north" aria-hidden="true"><span>北</span><i></i></div>
             <button id="map-position-picker" class="map-position-picker" type="button" aria-label="地図上の位置を指定" hidden>
               <span aria-hidden="true">地図をクリックして位置を指定</span>
             </button>
@@ -213,7 +222,7 @@
           </div>
           <div class="map-caption">
             <div class="map-caption-row">
-              <p>店舗ピンはドラッグ、または Shift＋矢印キーで調整できます。位置の再指定は店舗詳細から行います。点線は会社から直線で約300m。「3件」などのバッジを押すと、近くの店舗を選べます。</p>
+              <p id="map-navigation-help">倍率はスライダー、ピンチ、または Ctrl キーを押しながらホイールで調整できます。拡大後は背景のドラッグや矢印キーで移動できます。点を押すと店舗詳細を開きます。点線は会社から直線で約300m。</p>
               <a class="outline-button map-external-link" href="https://maps.app.goo.gl/ctJAaupSGDUMLoUV8" target="_blank" rel="noopener noreferrer">会社周辺を Google マップで見る</a>
             </div>
             <p id="store-reposition-help" hidden>地図上をクリックして新しい位置を指定してください。点線の内側を選びます。Esc キーで中止できます。</p>
@@ -293,7 +302,6 @@
       <article class="store-card">
         <button class="store-card-button" type="button">
           <span class="store-card-topline">
-            <span class="store-index"></span>
             <span class="store-genre"></span>
             <span class="store-sample" hidden>架空</span>
           </span>

@@ -1,7 +1,7 @@
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const offsets = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.017], ArrowDown: [0, 0.017] };
 
-export function createMapPositionPicker(frame) {
+export function createMapPositionPicker(frame, world, reveal) {
   const button = frame.querySelector("#map-position-picker");
   const crosshair = frame.querySelector("#map-position-crosshair");
   const prompt = button.querySelector("span");
@@ -32,7 +32,7 @@ export function createMapPositionPicker(frame) {
 
   button.addEventListener("click", (event) => {
     if (!active) return;
-    const rect = button.getBoundingClientRect();
+    const rect = world.getBoundingClientRect();
     const position = event.detail === 0 ? active.cursor : {
       x: clamp((event.clientX - rect.left) / rect.width),
       y: clamp((event.clientY - rect.top) / rect.height),
@@ -52,6 +52,7 @@ export function createMapPositionPicker(frame) {
     const [dx, dy] = offsets[event.key];
     const { x, y } = active.cursor;
     active.cursor = { x: clamp(x + dx), y: clamp(y + dy) };
+    reveal(active.cursor);
     preview(active.owner, active.cursor);
   });
 
@@ -62,6 +63,7 @@ export function createMapPositionPicker(frame) {
       prompt.textContent = message;
       button.setAttribute("aria-describedby", helpId);
       button.hidden = false;
+      reveal(active.cursor);
       preview(owner, active.cursor);
       button.focus();
     },

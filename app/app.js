@@ -2,17 +2,17 @@ import { officeMap, renderOfficeMap } from "./office-map.js";
 import { initLandmarks } from "./landmarks.js";
 import { getGoogleMapsUrl, getWalkingDirectionsUrl } from "./google-maps.js";
 import { createMapPositionPicker } from "./map-position.js";
+import { createMapViewport } from "./map-viewport.js";
 import { initStoreRegistration, readRegisteredStores } from "./store-registration.js";
-import { layoutStorePins, pinSize } from "./pin-layout.js";
+import { layoutStorePins } from "./pin-layout.js";
 import { getStoreBudget, getRecommendedMenus, isLunchHours } from "./store-fields.js";
 
 const mapFrame = document.querySelector(".map-frame");
-const mapPicker = createMapPositionPicker(mapFrame);
+const mapWorld = mapFrame.querySelector(".map-world");
+const mapViewport = createMapViewport(mapFrame, mapWorld, scheduleMapLayout);
+const mapPicker = createMapPositionPicker(mapFrame, mapWorld, mapViewport.reveal);
 const pinPositionOverridesKey = "hirudoko.map-position-overrides.v1";
-const pinDisplayPositionOverridesKey = "hirudoko.pin-display-position-overrides.v1";
 const recommendationOverridesKey = "hirudoko.recommendation-overrides.v1";
-const pinAnchorOffset = 16;
-const minimumLeaderLength = 18;
 let bundledStores = [];
 let pinButtons = new Map();
 
@@ -33,7 +33,7 @@ const elements = {
   listCount: document.querySelector("#list-count"),
   storeList: document.querySelector("#store-list"),
   markerLayer: document.querySelector("#marker-layer"),
-  leaderLayer: document.querySelector("#marker-leaders"),
+  selectedPosition: document.querySelector("#selected-store-position"),
   clearFilters: document.querySelector("#clear-filters"),
   tagSearch: document.querySelector("#tag-search"),
   tagSuggestions: document.querySelector("#tag-suggestions"),
@@ -154,6 +154,7 @@ function selectStore(storeId, trigger) {
 
   state.selectedId = storeId;
   state.lastFocusedElement = trigger ?? document.activeElement;
+  if (!pinButtons.has(storeId)) mapViewport.reveal(store.mapPosition);
   renderSelection();
   openDetail(store);
 
@@ -175,6 +176,14 @@ function renderSelection() {
     }
   });
   const currentPin = pinButtons.get(state.selectedId);
+  const position = currentPin?.classList.contains("map-marker-nearby")
+    ? state.stores.find(({ id }) => id === state.selectedId)?.mapPosition
+    : null;
+  elements.selectedPosition.hidden = !position;
+  if (position) {
+    elements.selectedPosition.style.left = `${position.x * 100}%`;
+    elements.selectedPosition.style.top = `${position.y * 100}%`;
+  }
   for (const button of new Set(pinButtons.values())) {
     if (button === currentPin) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
@@ -264,11 +273,11 @@ function showDetailPanel(closeLabel) {
   elements.closeDetail.focus();
 }
 
-function openStoreGroup(stores, trigger) {
+function openStoreGroup(stores, trigger, sameBuilding) {
   state.lastFocusedElement = trigger;
   const heading = document.createElement("h2");
   heading.id = "detail-name";
-  heading.textContent = `近くの店舗 ${stores.length}件`;
+  heading.textContent = `${sameBuilding ? "同じ建物の店舗" : "近くの店舗"} ${stores.length}件`;
   const list = document.createElement("ul");
   list.className = "map-group-list";
   for (const store of stores) {
@@ -276,7 +285,7 @@ function openStoreGroup(stores, trigger) {
     const button = document.createElement("button");
     button.type = "button";
     const name = document.createElement("strong");
-    name.textContent = `${store.displayNumber}. ${store.name}`;
+    name.textContent = store.name;
     const facts = document.createElement("span");
     facts.textContent = `${store.genre} · ${formatBudget(store)} · 徒歩 ${store.walkMinutes} 分`;
     button.append(name, facts);
@@ -300,18 +309,6 @@ function readPinPositionOverrides() {
   }
 }
 
-function readPinDisplayPositionOverrides() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(pinDisplayPositionOverridesKey));
-    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
-    return Object.fromEntries(Object.entries(saved).filter(([, point]) =>
-      Number.isFinite(point?.x) && point.x >= 0 && point.x <= 1 &&
-      Number.isFinite(point?.y) && point.y >= 0 && point.y <= 1));
-  } catch {
-    return {};
-  }
-}
-
 function isInsideMapRadius(point) {
   return Math.hypot((point.x - 0.5) * 1120, (point.y - 0.5) * 650) <= 300;
 }
@@ -320,12 +317,6 @@ function savePinPositions(stores, point) {
   const overrides = readPinPositionOverrides();
   for (const store of stores) overrides[store.id] = point;
   localStorage.setItem(pinPositionOverridesKey, JSON.stringify(overrides));
-}
-
-function savePinDisplayPositions(stores, point) {
-  const overrides = readPinDisplayPositionOverrides();
-  for (const store of stores) overrides[store.id] = point;
-  localStorage.setItem(pinDisplayPositionOverridesKey, JSON.stringify(overrides));
 }
 
 function startStorePositionPicker(store) {
@@ -353,11 +344,7 @@ function startStorePositionPicker(store) {
       }
       try {
         savePinPositions([store], point);
-        const displayOverrides = readPinDisplayPositionOverrides();
-        delete displayOverrides[store.id];
-        localStorage.setItem(pinDisplayPositionOverridesKey, JSON.stringify(displayOverrides));
         store.mapPosition = point;
-        delete store.pinPosition;
         status.textContent = `${store.name}の位置を更新しました。`;
         refreshStores();
         state.lastFocusedElement = pinButtons.get(store.id) ?? state.lastFocusedElement;
@@ -393,7 +380,6 @@ function renderStores(stores) {
   elements.storeList.replaceChildren();
 
   stores.forEach((store) => {
-    const { displayNumber } = store;
     const card = elements.storeCardTemplate.content.firstElementChild.cloneNode(true);
     const cardButton = card.querySelector(".store-card-button");
     card.dataset.storeCard = store.id;
@@ -401,7 +387,6 @@ function renderStores(stores) {
     const lunchSchedule = isLunchHours(store.lunchHours) ? store.lunchHours.schedule : "";
     const lunchLabel = lunchSchedule ? `、ランチ営業 ${lunchSchedule.replace(/\n/g, "、")}` : "";
     cardButton.setAttribute("aria-label", `${store.name}、予算${formatBudget(store)}、徒歩${store.walkMinutes}分${lunchLabel}。詳細を見る`);
-    card.querySelector(".store-index").textContent = displayNumber;
     card.querySelector(".store-genre").textContent = store.genre;
     card.querySelector(".store-sample").hidden = store.isDemo === false;
     card.querySelector(".store-name").textContent = store.name;
@@ -422,174 +407,70 @@ function renderStores(stores) {
   renderMapPins(stores);
 }
 
-function segmentBoxOverlapLength(from, to, box) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  let min = 0;
-  let max = 1;
-  for (const [p, q] of [
-    [-dx, from.x - box.left], [dx, box.right - from.x],
-    [-dy, from.y - box.top], [dy, box.bottom - from.y],
-  ]) {
-    if (p === 0) {
-      if (q < 0) return 0;
-      continue;
-    }
-    const ratio = q / p;
-    if (p < 0) min = Math.max(min, ratio);
-    else max = Math.min(max, ratio);
-    if (min > max) return 0;
-  }
-  return Math.hypot(dx, dy) * Math.max(0, max - min);
-}
-
-function cross(a, b, c) {
-  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-}
-
-function segmentsIntersect(a, b, c, d) {
-  const abC = cross(a, b, c);
-  const abD = cross(a, b, d);
-  const cdA = cross(c, d, a);
-  const cdB = cross(c, d, b);
-  const onSegment = (point, start, end) =>
-    point.x >= Math.min(start.x, end.x) && point.x <= Math.max(start.x, end.x) &&
-    point.y >= Math.min(start.y, end.y) && point.y <= Math.max(start.y, end.y);
-  if (((abC > 0 && abD < 0) || (abC < 0 && abD > 0)) &&
-      ((cdA > 0 && cdB < 0) || (cdA < 0 && cdB > 0))) return true;
-  return (abC === 0 && onSegment(c, a, b)) || (abD === 0 && onSegment(d, a, b)) ||
-    (cdA === 0 && onSegment(a, c, d)) || (cdB === 0 && onSegment(b, c, d));
-}
-
-function pointSegmentDistance(point, start, end) {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const lengthSquared = dx * dx + dy * dy;
-  if (!lengthSquared) return Math.hypot(point.x - start.x, point.y - start.y);
-  const t = Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared));
-  return Math.hypot(point.x - (start.x + t * dx), point.y - (start.y + t * dy));
-}
-
-function segmentDistance(a, b, c, d) {
-  if (segmentsIntersect(a, b, c, d)) return 0;
-  return Math.min(
-    pointSegmentDistance(a, c, d), pointSegmentDistance(b, c, d),
-    pointSegmentDistance(c, a, b), pointSegmentDistance(d, a, b),
-  );
-}
-
-function leaderConflictCount(route, existingPaths, clearance = 8) {
-  let conflicts = 0;
-  for (let i = 1; i < route.length; i++) {
-    for (const existing of existingPaths) {
-      for (let j = 1; j < existing.length; j++) {
-        if (segmentDistance(route[i - 1], route[i], existing[j - 1], existing[j]) < clearance) conflicts++;
-      }
-    }
-  }
-  return conflicts;
-}
-
-function leaderObstacleOverlap(route, obstacles) {
-  let overlapLength = 0;
-  for (let i = 1; i < route.length; i++) {
-    for (const obstacle of obstacles) {
-      overlapLength += segmentBoxOverlapLength(route[i - 1], route[i], obstacle);
-    }
-  }
-  return overlapLength;
-}
-
-function leaderPath(anchor, center, obstacles, existingPaths, iconRadius) {
-  const dx = anchor.x - center.x;
-  const dy = anchor.y - center.y;
-  const distance = Math.hypot(dx, dy) || 1;
-  const sourceDirection = { x: -dx / distance, y: -dy / distance };
-  const contains = (point, box) => point.x >= box.left && point.x <= box.right &&
-    point.y >= box.top && point.y <= box.bottom;
-  let source = anchor;
-  // If another pin covers the real location, start the visible leader just beyond it.
-  for (let step = 2; obstacles.some((box) => contains(source, box)) && step <= 300; step += 2) {
-    source = { x: anchor.x + sourceDirection.x * step, y: anchor.y + sourceDirection.y * step };
-  }
-  const edge = {
-    x: center.x + (dx / distance) * iconRadius,
-    y: center.y + (dy / distance) * iconRadius,
-  };
-  const direct = [source, edge];
-  const candidates = [direct];
-  for (const offset of [16, 24, 32, 44, 60, 80, 110, 150, 200]) {
-    candidates.push(
-      [source, { x: source.x - offset, y: source.y }, { x: source.x - offset, y: edge.y }, edge],
-      [source, { x: source.x + offset, y: source.y }, { x: source.x + offset, y: edge.y }, edge],
-      [source, { x: source.x, y: source.y - offset }, { x: edge.x, y: source.y - offset }, edge],
-      [source, { x: source.x, y: source.y + offset }, { x: edge.x, y: source.y + offset }, edge],
-    );
-  }
-  const routeLength = (route) => route.slice(1).reduce((total, point, index) =>
-    total + Math.hypot(point.x - route[index].x, point.y - route[index].y), 0);
-  return candidates.reduce((best, route) => {
-    const cost = routeLength(route) +
-      (leaderObstacleOverlap(route, obstacles) + leaderConflictCount(route, existingPaths)) * 1000;
-    return cost < best.cost ? { route, cost } : best;
-  }, { route: direct, cost: Infinity }).route;
-}
-
 function renderMapPins(stores) {
   const frame = mapFrame.getBoundingClientRect();
   if (!frame.width || !frame.height) return;
-  const obstacles = [...mapFrame.querySelectorAll(".landmark-art, .landmark-label, .map-north")].map((element) => {
-    const box = element.getBoundingClientRect();
-    const isSprite = element.matches('.landmark-art:not([data-kind="other"])');
-    const insetX = isSprite ? box.width * 0.18 : 0;
-    const insetY = isSprite ? box.height * 0.08 : 0;
-    return {
-      left: box.left - frame.left + insetX, right: box.right - frame.left - insetX,
-      top: box.top - frame.top + insetY, bottom: box.bottom - frame.top - insetY,
-    };
+  const world = mapWorld.getBoundingClientRect();
+  const offsetX = world.left - frame.left;
+  const offsetY = world.top - frame.top;
+  const visibleStores = stores.filter(({ mapPosition }) => {
+    const x = offsetX + mapPosition.x * world.width;
+    const y = offsetY + mapPosition.y * world.height;
+    return x >= 0 && x <= frame.width && y >= 0 && y <= frame.height;
   });
-  const layout = layoutStorePins(stores, frame.width, frame.height, obstacles);
+  const layout = layoutStorePins(visibleStores, world.width, world.height);
+  for (const link of mapWorld.querySelectorAll("a.landmark-label")) {
+    const box = link.getBoundingClientRect();
+    link.tabIndex = box.right > frame.left && box.left < frame.right &&
+      box.bottom > frame.top && box.top < frame.bottom ? 0 : -1;
+  }
   const buttons = document.createDocumentFragment();
-  const leaders = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  leaders.setAttribute("class", "map-marker-leader-svg");
-  leaders.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
-  leaders.setAttribute("width", String(frame.width));
-  leaders.setAttribute("height", String(frame.height));
   const previousButtons = pinButtons;
   const focused = document.activeElement;
-  const leaderPaths = [];
   pinButtons = new Map();
 
-  for (const pin of layout) {
-    const { stores: members, anchor, center, displaced } = pin;
+  for (const { stores: members, center, sameBuilding } of layout) {
     const [store] = members;
     const grouped = members.length > 1;
-    const sameBuildingGroup = grouped && Boolean(store.buildingId) &&
-      members.every((member) => member.buildingId === store.buildingId &&
-        member.mapPosition.x === store.mapPosition.x &&
-        member.mapPosition.y === store.mapPosition.y);
     const marker = document.createElement("button");
     marker.type = "button";
     marker.className = grouped ? "map-marker map-marker-group" : "map-marker";
-    const canDrag = !grouped || sameBuildingGroup;
+    const canDrag = !grouped || sameBuilding;
     if (canDrag) marker.classList.add("map-marker-draggable");
     if (!grouped) marker.dataset.storeId = store.id;
     marker.style.left = `${center.x}px`;
     marker.style.top = `${center.y}px`;
     marker.setAttribute("aria-haspopup", "dialog");
-    marker.setAttribute("aria-label", grouped ? `近くの店舗 ${members.length}件を表示` : `${store.displayNumber}. ${store.name}、${store.genre}、徒歩${store.walkMinutes}分`);
-    const label = document.createElement("span");
-    label.className = "map-marker-label";
-    label.textContent = grouped ? `${members.length}件` : store.displayNumber;
-    marker.append(label);
-    marker.addEventListener("click", () => grouped ? openStoreGroup(members, marker) : selectStore(store.id, marker));
+    marker.setAttribute("aria-label", grouped
+      ? `${sameBuilding ? "同じ建物の店舗" : "近くの店舗"} ${members.length}件を表示`
+      : `${store.name}、${store.genre}、徒歩${store.walkMinutes}分`);
+    if (grouped) {
+      marker.classList.toggle("map-marker-nearby", !sameBuilding);
+      const label = document.createElement("span");
+      label.className = "map-marker-label";
+      label.textContent = `${members.length}件`;
+      marker.append(label);
+    } else {
+      const viewX = center.x + offsetX;
+      marker.classList.toggle("map-marker-name-below", center.y + offsetY < 64);
+      marker.classList.toggle("map-marker-name-align-left", viewX < 104);
+      marker.classList.toggle("map-marker-name-align-right", frame.width - viewX < 104 && viewX >= 104);
+      const name = document.createElement("span");
+      name.className = "map-marker-name";
+      name.setAttribute("aria-hidden", "true");
+      name.textContent = store.name;
+      marker.append(name);
+    }
+    marker.addEventListener("click", () => grouped
+      ? openStoreGroup(members, marker, sameBuilding)
+      : selectStore(store.id, marker));
     if (canDrag) {
       let drag = null;
       let suppressClick = false;
       marker.setAttribute("aria-description", "ドラッグして位置を調整できます。Shiftキーと矢印キーでも移動できます。");
       marker.addEventListener("pointerdown", (event) => {
         if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
-        const rect = mapFrame.getBoundingClientRect();
+        const rect = mapWorld.getBoundingClientRect();
         drag = {
           pointerId: event.pointerId,
           startX: event.clientX,
@@ -598,75 +479,66 @@ function renderMapPins(stores) {
           top: center.y,
           frame: rect,
           anchorOffsetX: center.x - (event.clientX - rect.left),
-          anchorOffsetY: center.y + pinAnchorOffset - (event.clientY - rect.top),
+          anchorOffsetY: center.y - (event.clientY - rect.top),
           moved: false,
         };
         marker.setPointerCapture(event.pointerId);
+        if (event.pointerType === "mouse") marker.classList.add("is-drag-held");
       });
       marker.addEventListener("pointermove", (event) => {
         if (!drag || event.pointerId !== drag.pointerId) return;
+        if (event.pointerType === "mouse" && !(event.buttons & 1)) {
+          finishDrag(event);
+          return;
+        }
         const dx = event.clientX - drag.startX;
         const dy = event.clientY - drag.startY;
         if (!drag.moved && Math.hypot(dx, dy) < 4) return;
         drag.moved = true;
         marker.classList.add("is-dragging");
-        elements.leaderLayer.classList.add("is-pin-dragging");
         const left = Math.max(0, Math.min(drag.frame.width, drag.left + dx));
         const top = Math.max(0, Math.min(drag.frame.height, drag.top + dy));
         marker.style.left = `${left}px`;
         marker.style.top = `${top}px`;
       });
-      marker.addEventListener("pointerup", (event) => {
+      function finishDrag(event) {
         if (!drag || event.pointerId !== drag.pointerId) return;
         const currentDrag = drag;
         drag = null;
+        marker.classList.remove("is-drag-held");
         if (!currentDrag.moved) return;
         suppressClick = true;
         marker.classList.remove("is-dragging");
-        elements.leaderLayer.classList.remove("is-pin-dragging");
         const rect = currentDrag.frame;
         const point = {
           x: Math.max(0, Math.min(1, (event.clientX - rect.left + currentDrag.anchorOffsetX) / rect.width)),
           y: Math.max(0, Math.min(1, (event.clientY - rect.top + currentDrag.anchorOffsetY) / rect.height)),
         };
-        const displayPoint = {
-          x: point.x,
-          y: Math.max(0, Math.min(1, point.y - pinAnchorOffset / rect.height)),
-        };
         const status = document.querySelector("#map-position-status");
-        if (!isInsideMapRadius(displaced ? displayPoint : point)) {
+        if (!isInsideMapRadius(point)) {
           status.textContent = "点線の内側にドロップしてください。位置は変更されていません。";
           renderMapPins(stores);
           return;
         }
         try {
-          if (displaced) {
-            savePinDisplayPositions(members, displayPoint);
-            for (const member of members) member.pinPosition = displayPoint;
-            status.textContent = `${members.length > 1 ? "同じ建物の店舗" : store.name}の表示位置を調整しました。店舗の実位置は変わりません。`;
-          } else {
-            savePinPositions(members, point);
-            const displayOverrides = readPinDisplayPositionOverrides();
-            for (const member of members) {
-              member.mapPosition = point;
-              delete member.pinPosition;
-              delete displayOverrides[member.id];
-            }
-            localStorage.setItem(pinDisplayPositionOverridesKey, JSON.stringify(displayOverrides));
-            status.textContent = `${members.length > 1 ? "同じ建物の店舗" : store.name}の位置を保存しました。`;
-          }
+          savePinPositions(members, point);
+          for (const member of members) member.mapPosition = point;
+          status.textContent = `${grouped ? "同じ建物の店舗" : store.name}の位置を保存しました。`;
         } catch {
           status.textContent = "位置を保存できませんでした。ブラウザの保存設定を確認してください。";
         }
         renderMapPins(stores);
-      });
-      marker.addEventListener("pointercancel", () => {
-        if (!drag) return;
+      }
+      marker.addEventListener("pointerup", finishDrag);
+      function cancelDrag(event) {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        const { moved } = drag;
         drag = null;
-        marker.classList.remove("is-dragging");
-        elements.leaderLayer.classList.remove("is-pin-dragging");
-        renderMapPins(stores);
-      });
+        marker.classList.remove("is-dragging", "is-drag-held");
+        if (moved) renderMapPins(stores);
+      }
+      marker.addEventListener("pointercancel", cancelDrag);
+      marker.addEventListener("lostpointercapture", cancelDrag);
       marker.addEventListener("click", (event) => {
         if (!suppressClick) return;
         suppressClick = false;
@@ -676,9 +548,7 @@ function renderMapPins(stores) {
         if (!event.shiftKey || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
         event.preventDefault();
         const step = event.altKey ? 0.001 : 0.005;
-        const point = displaced
-          ? { x: center.x / mapFrame.clientWidth, y: center.y / mapFrame.clientHeight }
-          : { ...store.mapPosition };
+        const point = { ...store.mapPosition };
         if (event.key === "ArrowLeft") point.x -= step;
         if (event.key === "ArrowRight") point.x += step;
         if (event.key === "ArrowUp") point.y -= step;
@@ -690,21 +560,10 @@ function renderMapPins(stores) {
           return;
         }
         try {
-          if (displaced) {
-            savePinDisplayPositions(members, point);
-            for (const member of members) member.pinPosition = point;
-            document.querySelector("#map-position-status").textContent = `${store.name}の表示位置を調整しました。店舗の実位置は変わりません。`;
-          } else {
-            savePinPositions(members, point);
-            const displayOverrides = readPinDisplayPositionOverrides();
-            for (const member of members) {
-              member.mapPosition = point;
-              delete member.pinPosition;
-              delete displayOverrides[member.id];
-            }
-            localStorage.setItem(pinDisplayPositionOverridesKey, JSON.stringify(displayOverrides));
-            document.querySelector("#map-position-status").textContent = `${store.name}のピン位置を保存しました。`;
-          }
+          savePinPositions(members, point);
+          for (const member of members) member.mapPosition = point;
+          document.querySelector("#map-position-status").textContent = `${grouped ? "同じ建物の店舗" : store.name}の位置を保存しました。`;
+          mapViewport.reveal(point);
           renderMapPins(stores);
         } catch {
           document.querySelector("#map-position-status").textContent = "位置を保存できませんでした。ブラウザの保存設定を確認してください。";
@@ -714,39 +573,6 @@ function renderMapPins(stores) {
     for (const member of members) pinButtons.set(member.id, marker);
     buttons.append(marker);
 
-    if (displaced && (!grouped || sameBuildingGroup)) {
-      const pinObstacles = layout.filter((other) => other !== pin).map((other) => ({
-        left: other.center.x - pinSize / 2 - 3,
-        right: other.center.x + pinSize / 2 + 3,
-        top: other.center.y - pinSize / 2 - 3,
-        bottom: other.center.y + pinSize / 2 + 3,
-      }));
-      const targetObstacles = layout.filter((other) => other !== pin).map((other) => ({
-        left: other.anchor.x - 6,
-        right: other.anchor.x + 6,
-        top: other.anchor.y - 6,
-        bottom: other.anchor.y + 6,
-      }));
-      const route = leaderPath(
-        anchor, center, [...pinObstacles, ...targetObstacles], leaderPaths, grouped ? 14.5 : 16.3,
-      );
-      const routeLength = route.slice(1).reduce((total, point, index) =>
-        total + Math.hypot(point.x - route[index].x, point.y - route[index].y), 0);
-      const anchorToMarkerLength = Math.max(0,
-        Math.hypot(center.x - anchor.x, center.y - anchor.y) - (grouped ? 14.5 : 16.3));
-      if (routeLength >= minimumLeaderLength && anchorToMarkerLength >= minimumLeaderLength) {
-        leaderPaths.push(route);
-        const d = route.map((point, index) => `${index ? "L" : "M"}${point.x},${point.y}`).join(" ");
-        const halo = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        halo.setAttribute("class", "map-marker-leader-halo");
-        halo.setAttribute("d", d);
-        leaders.append(halo);
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("class", "map-marker-leader-path");
-        path.setAttribute("d", d);
-        leaders.append(path);
-      }
-    }
   }
 
   function replacement(button) {
@@ -760,7 +586,6 @@ function renderMapPins(stores) {
   const nextFocus = replacement(focused);
   state.lastFocusedElement = replacement(state.lastFocusedElement) ?? state.lastFocusedElement;
   elements.markerLayer.replaceChildren(buttons);
-  elements.leaderLayer.replaceChildren(leaders);
   nextFocus?.focus({ preventScroll: true });
 
   renderSelection();
@@ -824,7 +649,6 @@ function setMobileView(view) {
 
 function refreshStores() {
   const positionOverrides = readPinPositionOverrides();
-  const displayPositionOverrides = readPinDisplayPositionOverrides();
   const recommendationOverrides = readRecommendationOverrides();
   const seenMapsLinks = new Set();
   state.stores = [...bundledStores, ...readRegisteredStores()].filter((store) => {
@@ -832,12 +656,10 @@ function refreshStores() {
     if (mapsUrl && seenMapsLinks.has(mapsUrl)) return false;
     if (mapsUrl) seenMapsLinks.add(mapsUrl);
     return true;
-  }).map((store, index) => ({
+  }).map((store) => ({
     ...store,
     mapPosition: positionOverrides[store.id] ?? store.mapPosition,
-    pinPosition: displayPositionOverrides[store.id] ?? null,
     recommendation: recommendationOverrides[store.id] ?? store.recommendation ?? 4,
-    displayNumber: index + 1,
   }));
   const tags = new Map();
   for (const store of state.stores) {
@@ -924,7 +746,6 @@ async function init() {
 }
 
 renderOfficeMap(mapFrame, document.querySelector("#map-status"));
-mapFrame.style.setProperty("--map-pin-size", `${pinSize}px`);
 initLandmarks(mapPicker);
 let resizeFrame = 0;
 function scheduleMapLayout() {
